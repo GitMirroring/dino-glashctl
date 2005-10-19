@@ -1,0 +1,43 @@
+#include "terminal.hpp"
+
+
+Terminal::Terminal() : m_gobj((VteTerminal*)vte_terminal_new()) {
+  
+}
+
+
+Terminal::~Terminal() {
+  
+}
+
+
+pid_t Terminal::fork_command(const string& command, char** argv, 
+			     char** env, const string& directory, 
+			     bool lastlog, bool utmp, bool wtmp) {
+  return vte_terminal_fork_command(m_gobj, command.c_str(), argv, env,
+  				   (directory == "" ? NULL : directory.c_str()),
+  				   lastlog, utmp, wtmp);
+}
+
+
+pid_t Terminal::forkpty(char** env, const string& directory, 
+			 bool lastlog, bool utmp, bool wtmp) {
+  return vte_terminal_forkpty(m_gobj, env,
+			      (directory == "" ? NULL : directory.c_str()),
+			      lastlog, utmp, wtmp);
+}
+
+
+void Terminal::feed(const string& data) {
+  vte_terminal_feed(m_gobj, data.c_str(), data.size());
+}
+
+
+void Terminal::set_color_background(const Color& color) {
+  vte_terminal_set_color_background(m_gobj, color.gobj());
+}
+
+
+void Terminal::set_background_transparent(bool transparent) {
+  vte_terminal_set_background_transparent(m_gobj, transparent);
+}

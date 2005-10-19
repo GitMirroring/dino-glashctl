@@ -1,0 +1,55 @@
+THIS IS A VERY VERY EARLY ALPHA RELEASE! DON'T EXPECT ANYTHING TO WORK!
+=======================================================================
+This is a simple applet for controlling the LASH Audio Session Handler.
+When you run it it will appear as a small LASH icon in your "notification
+area" or "system tray" (if your desktop manager is compatible with 
+freedesktop.org's "System tray" standard, 
+http://www.freedesktop.org/Standards/systemtray-spec). This is typically
+somewhere in the panel in KDE or GNOME.
+
+
+BUILDING IT
+============================================================
+To build this program you will need the following libraries:
+
+ * libgtkmm (2.4 or newer)
+ * libvte (0.11.12 or newer)
+ * liblash (0.5.0 or newer)
+
+You will also need to have the LASH server, lashd, somewhere in your $PATH.
+To build the program, simply type 'make' in this directory. A program called
+glashctl should be generated.
+
+There is no 'make install' target, so you will have to run the program from
+the source directory.
+
+
+USING IT
+============================================================
+To use the applet, simply run the program. If you have a standards-compliant
+system tray on your desktop a small LASH icon (a cardboard box with a 
+soundwave on it) should appear there. It is probably insensitive (greyed
+out), unless you were already running lashd. If you right-click the icon a
+menu will pop up where you can choose to start lashd. When lashd has started
+the icon should become sensitive (show colours), and you will be able to
+restore audio sessions, and when there is an active session, save it or close
+it. You can also quit the applet from the popup menu (but beware that this
+will also make lashd exit if you started it from the menu).
+
+You can also left-click the icon to open a message window that shows the
+output of lashd (if you started it from the menu).
+
+
+NOTES
+============================================================
+The LASH icon was created by Thorsten Wilms for the LASH project
+(http://www.nongnu.org/lash).
+
+I know that the GNOME HIG discourages using the notification area for 
+permanent icons and icons that have actions other than just opening a window
+associated with them, but until there is a standard for writing normal panel
+applets that work in both KDE and GNOME and in other window managers I'll do
+it anyway.
+
+
+Send bug reports and suggestions to Lars Luthman, larsl@users.sourceforge.net
