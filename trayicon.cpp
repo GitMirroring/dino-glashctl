@@ -1,6 +1,8 @@
 #include <algorithm>
 #include <iostream>
 #include <ctime>
+#include <map>
+#include <string>
 #include <unistd.h>
 
 #include <gtkmm/stock.h>
@@ -119,11 +121,17 @@ void TrayIcon::session_changed(const string& name) {
 
 
 void TrayIcon::programs_changed(const vector<LASHProgram>& programs) {
+
+  std::map<string, const LASHProgram*> uniq;
+  for (size_t i = 0; i < programs.size(); ++i)
+    uniq[programs[i].name] = &programs[i];
+  
   m_launchermenu.items().clear();
-  for (size_t i = 0; i < programs.size(); ++i) {
-    MenuItem* programlauncher = manage(new MenuItem(programs[i].name));
+  std::map<string, const LASHProgram*>::const_iterator iter;
+  for (iter = uniq.begin(); iter != uniq.end(); ++iter) {
+    MenuItem* programlauncher = manage(new MenuItem(iter->second->name));
     programlauncher->signal_activate().
-      connect(bind(mem_fun(*this, &TrayIcon::launch_program), programs[i]));
+      connect(bind(mem_fun(*this, &TrayIcon::launch_program), *iter->second));
     m_launchermenu.append(*programlauncher);
   }
   m_launchermenu.show_all();
