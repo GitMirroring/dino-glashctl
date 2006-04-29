@@ -6,7 +6,6 @@
 #include <sigc++/sigc++.h>
 
 #include "lashserverinterface.hpp"
-#include "lashprogramlist.hpp"
 
 
 using namespace sigc;
@@ -25,15 +24,12 @@ public:
   void save_session();
   void close_session();
   
-  const vector<LASHProgram>& get_programs() const;
-
   void run_loop();
   
   sigc::signal<void> signal_lashd_started;
   sigc::signal<void> signal_lashd_stopped;
   sigc::signal<void, const string&> signal_session_changed;
   sigc::signal<void, const string&, const string&> signal_session_saved;
-  sigc::signal<void, const vector<LASHProgram>&> signal_programs_changed;
   
 private:
   
@@ -51,7 +47,6 @@ private:
   bool m_running_outside;
   LASHServerInterface* m_lsi;
   lash_args_t* m_args;
-  LASHProgramList m_plist;
 };
 
 

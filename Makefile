@@ -1,11 +1,11 @@
 CFLAGS = -ansi -pedantic -Wall -Werror -g -O2 `pkg-config --cflags gtk+-2.0 gtkmm-2.4 vte lash-1.0 libxml-2.0`
 LDFLAGS = -lrt `pkg-config --libs gtk+-2.0 gtkmm-2.4 vte lash-1.0 libxml-2.0`
 
-glashctl: eggtrayicon.o main.o trayicon.o termwin.o terminal.o lashwrapper.o lashserverinterface.o lashprogramlist.o
+glashctl: eggtrayicon.o main.o trayicon.o termwin.o terminal.o lashwrapper.o lashserverinterface.o
 	g++ -o glashctl $^ $(LDFLAGS)
 
 eggtrayicon.o: eggtrayicon.c eggtrayicon.h
-	gcc $(CFLAGS) -c $^
+	gcc $(CFLAGS) -c eggtrayicon.c
 
 main.o: main.cpp eggtrayicon.h lashwrapper.hpp jackwrapper.hpp trayicon.hpp
 	g++ $(CFLAGS) -c main.cpp
@@ -25,8 +25,5 @@ lashwrapper.o: lashwrapper.cpp lashwrapper.hpp
 lashserverinterface.o: lashserverinterface.cpp lashserverinterface.hpp
 	g++ $(CFLAGS) -c lashserverinterface.cpp
 
-lashprogramlist.o: lashprogramlist.cpp lashprogramlist.hpp
-	g++ $(CFLAGS) -c lashprogramlist.cpp
-
 clean:
-	rm -f *.o *.gch glashctl
+	rm -f *.o glashctl

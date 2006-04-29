@@ -1,6 +1,6 @@
-/* hello.c
+/* glashctl - a LASH controller for your system tray
  *
- * Copyright (C) 1999 Havoc Pennington
+ * Copyright (C) 2006 Lars Luthman <larsl@users.sourceforge.net>
  *
  * This program is free software; you can redistribute it and/or 
  * modify it under the terms of the GNU General Public License as 
@@ -79,12 +79,7 @@ int main(int argc, char** argv) {
   lashd.signal_lashd_stopped.connect(mem_fun(icon, &TrayIcon::lashd_stopped));
   lashd.signal_session_changed.connect(mem_fun(icon, 
 					       &TrayIcon::session_changed));
-  lashd.signal_programs_changed.connect(mem_fun(icon, 
-						&TrayIcon::programs_changed));
   signal_timeout().connect(&check_death, 100);
-  
-  // initialise objects
-  icon.programs_changed(lashd.get_programs());
   
   // add the tray icon in the notification area
   EggTrayIcon* egg_icon = egg_tray_icon_new("glashctl");

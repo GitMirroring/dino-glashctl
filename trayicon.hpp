@@ -9,8 +9,6 @@
 #include <gtkmm/menu.h>
 #include <gtkmm/filechooserdialog.h>
 
-#include "lashprogram.hpp"
-
 
 using namespace Gdk;
 using namespace Gtk;
@@ -29,7 +27,6 @@ public:
   void lashd_started();
   void lashd_stopped();
   void session_changed(const string& name);
-  void programs_changed(const vector<LASHProgram>& programs);
   
   sigc::signal<void> signal_start_lashd;
   sigc::signal<void> signal_stop_lashd;
@@ -41,7 +38,6 @@ public:
 private:
   
   void do_restore();
-  void launch_program(LASHProgram program);
   
   RefPtr<Pixbuf> m_pixbuf;
   IconSet m_iconset;
@@ -52,8 +48,6 @@ private:
   MenuItem m_restoreitem;
   MenuItem m_saveitem;
   MenuItem m_closeitem;
-  MenuItem m_launchitem;
-  Menu m_launchermenu;
   FileChooserDialog m_session_dialog;
 };
 

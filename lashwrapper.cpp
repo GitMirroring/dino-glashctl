@@ -21,10 +21,7 @@ using namespace std;
 
 LASHWrapper::LASHWrapper(int* argc, char*** argv) 
   : m_old_running(0), m_send_delayed_start(false), 
-    m_running_outside(false), m_lsi(NULL), 
-    m_plist(string(getenv("HOME")) + "/.glashctl_programs") {
-  
-  m_plist.signal_list_changed.connect(signal_programs_changed);
+    m_running_outside(false), m_lsi(NULL) {
   
   m_args = lash_extract_args(argc, argv);
   
@@ -107,11 +104,6 @@ void LASHWrapper::close_session() {
 }
 
 
-const vector<LASHProgram>& LASHWrapper::get_programs() const {
-  return m_plist.get_programs();
-}
-
-  
 void LASHWrapper::run_loop() {
   cout<<"\033[34;1mHello!\033[0m"<<endl;
   while (true) {
@@ -164,8 +156,6 @@ LASHServerInterface* LASHWrapper::create_server_interface(int timeout) {
   }
   else {
     m_lsi->signal_session_changed.connect(signal_session_changed);
-    m_lsi->signal_session_saved.
-      connect(hide<0>(mem_fun(m_plist, &LASHProgramList::find_programs)));
   }
   return m_lsi;
 }
