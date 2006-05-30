@@ -1,29 +1,22 @@
-CFLAGS = -ansi -pedantic -Wall -Werror -g -O2 `pkg-config --cflags gtk+-2.0 gtkmm-2.4 vte lash-1.0 libxml-2.0`
-LDFLAGS = -lrt `pkg-config --libs gtk+-2.0 gtkmm-2.4 vte lash-1.0 libxml-2.0`
+PACKAGE_NAME = glashctl
+PACKAGE_VERSION = 0.1.0
+PKG_DEPS = gtkmm-2.4>=2.6.4 vte>=0.11.15 lash-1.0>=0.5.1
 
-glashctl: eggtrayicon.o main.o trayicon.o termwin.o terminal.o lashwrapper.o lashserverinterface.o
-	g++ -o glashctl $^ $(LDFLAGS)
+DATA = lash_96px.png
+DOCS = AUTHORS COPYING README
 
-eggtrayicon.o: eggtrayicon.c eggtrayicon.h
-	gcc $(CFLAGS) -c eggtrayicon.c
+PROGRAMS = glashctl
+glashctl_SOURCES = \
+	eggtrayicon.c eggtrayicon.h \
+	lashserverinterface.cpp lashserverinterface.hpp \
+	lashwrapper.cpp lashwrapper.hpp \
+	main.cpp \
+	terminal.cpp terminal.hpp \
+	termwin.cpp termwin.hpp \
+	trayicon.cpp trayicon.hpp
+trayicon_cpp_CFLAGS = -DDATA_DIR=\"$(pkgdatadir)\"
+glashctl_CFLAGS = `pkg-config --cflags gtkmm-2.4 vte lash-1.0`
+glashctl_LDFLAGS = `pkg-config --libs gtkmm-2.4 vte lash-1.0`
 
-main.o: main.cpp eggtrayicon.h lashwrapper.hpp jackwrapper.hpp trayicon.hpp
-	g++ $(CFLAGS) -c main.cpp
 
-trayicon.o: trayicon.cpp trayicon.hpp
-	g++ $(CFLAGS) -c trayicon.cpp
-
-termwin.o: termwin.cpp termwin.hpp
-	g++ $(CFLAGS) -c termwin.cpp
-
-terminal.o: terminal.cpp terminal.hpp
-	g++ $(CFLAGS) -c terminal.cpp
-
-lashwrapper.o: lashwrapper.cpp lashwrapper.hpp
-	g++ $(CFLAGS) -c lashwrapper.cpp
-
-lashserverinterface.o: lashserverinterface.cpp lashserverinterface.hpp
-	g++ $(CFLAGS) -c lashserverinterface.cpp
-
-clean:
-	rm -f *.o glashctl
+include Makefile.template

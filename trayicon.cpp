@@ -1,3 +1,23 @@
+/****************************************************************************
+   GLASHCtl - a simple tray applet for controlling lashd
+   
+   Copyright (C) 2006  Lars Luthman <larsl@users.sourceforge.net>
+   
+   This program is free software; you can redistribute it and/or modify
+   it under the terms of the GNU General Public License as published by
+   the Free Software Foundation; either version 2 of the License, or
+   (at your option) any later version.
+   
+   This program is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+   GNU General Public License for more details.
+   
+   You should have received a copy of the GNU General Public License
+   along with this program; if not, write to the Free Software Foundation, 
+   Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
+****************************************************************************/
+
 #include <algorithm>
 #include <iostream>
 #include <ctime>
@@ -7,6 +27,7 @@
 
 #include <gtkmm/stock.h>
 #include <gtkmm/main.h>
+#include <gtkmm/messagedialog.h>
 
 #include <sigc++/sigc++.h>
 
@@ -18,7 +39,7 @@ using namespace std;
 
 
 TrayIcon::TrayIcon() 
-  : m_pixbuf(Pixbuf::create_from_file("lash_96px.png")),
+  : m_pixbuf(Pixbuf::create_from_file(DATA_DIR "/lash_96px.png")),
     m_iconset(m_pixbuf),
     m_image(m_iconset, ICON_SIZE_LARGE_TOOLBAR),
     m_startitem("Start session handler"),
@@ -41,7 +62,7 @@ TrayIcon::TrayIcon()
   m_menu.append(m_restoreitem);
   m_restoreitem.set_sensitive(false);
   m_restoreitem.signal_activate().connect(mem_fun(*this, 
-						  &TrayIcon::do_restore));
+                                                  &TrayIcon::do_restore));
   m_menu.append(m_saveitem);
   m_saveitem.set_sensitive(false);
   m_saveitem.signal_activate().connect(signal_save_session);
@@ -58,7 +79,7 @@ TrayIcon::TrayIcon()
   m_menu.append(*manage(new SeparatorMenuItem));
   
   MenuItem* quititem = manage(new MenuItem("Quit"));
-  quititem->signal_activate().connect(&Main::quit);
+  quititem->signal_activate().connect(mem_fun(*this, &TrayIcon::do_quit));
   m_menu.append(*quititem);
   
   m_menu.show_all();
@@ -79,6 +100,7 @@ void TrayIcon::lashd_started() {
   m_startitem.set_sensitive(false);
   m_stopitem.set_sensitive(true);
   m_restoreitem.set_sensitive(true);
+  m_lashd_running = true;
 }
 
 
@@ -91,6 +113,8 @@ void TrayIcon::lashd_stopped() {
   m_closeitem.set_sensitive(false);
   dynamic_cast<Label*>(m_saveitem.get_child())->set_text("Save session");
   dynamic_cast<Label*>(m_closeitem.get_child())->set_text("Close session");
+  m_lashd_running = false;
+  internal_signal_lashd_stopped();
 }
 
 
@@ -98,6 +122,8 @@ void TrayIcon::session_changed(const string& name) {
   if (name == "") {
     m_saveitem.set_sensitive(false);
     m_closeitem.set_sensitive(false);
+    m_stopitem.set_sensitive(true);
+    m_restoreitem.set_sensitive(true);
     dynamic_cast<Label*>(m_saveitem.get_child())->set_text("Save session");
     dynamic_cast<Label*>(m_closeitem.get_child())->set_text("Close session");
   }
@@ -108,15 +134,30 @@ void TrayIcon::session_changed(const string& name) {
       set_text(string("Close '") + name + "'");
     m_saveitem.set_sensitive(true);
     m_closeitem.set_sensitive(true);
+    m_stopitem.set_sensitive(false);
+    m_restoreitem.set_sensitive(false);
   }
 }
 
 
 void TrayIcon::do_restore() {
-  if (m_session_dialog.run() == RESPONSE_OK) {
+  if (m_session_dialog.run() == RESPONSE_OK)
     signal_restore_session(m_session_dialog.get_filename());
-  }
   m_session_dialog.hide();
 }
 
 
+void TrayIcon::do_quit() {
+  if (m_lashd_running) {
+    MessageDialog dlg("Do you want to shut down the session handler?",
+                      false, MESSAGE_QUESTION, BUTTONS_YES_NO);
+    if (dlg.run() == RESPONSE_YES) {
+      internal_signal_lashd_stopped.connect(&Main::quit);
+      signal_stop_lashd();
+    }
+    else
+      Main::quit();
+  }
+  else
+    Main::quit();
+}

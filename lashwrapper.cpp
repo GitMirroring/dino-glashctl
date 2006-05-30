@@ -1,3 +1,23 @@
+/****************************************************************************
+   GLASHCtl - a simple tray applet for controlling lashd
+   
+   Copyright (C) 2006  Lars Luthman <larsl@users.sourceforge.net>
+   
+   This program is free software; you can redistribute it and/or modify
+   it under the terms of the GNU General Public License as published by
+   the Free Software Foundation; either version 2 of the License, or
+   (at your option) any later version.
+   
+   This program is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+   GNU General Public License for more details.
+   
+   You should have received a copy of the GNU General Public License
+   along with this program; if not, write to the Free Software Foundation, 
+   Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
+****************************************************************************/
+
 #include <cassert>
 #include <cstdio>
 #include <cstdlib>
@@ -6,6 +26,7 @@
 #include <string>
 #include <unistd.h>
 #include <sys/types.h>
+#include <sys/wait.h>
 #include <sys/mman.h>
 #include <fcntl.h>
 
@@ -17,41 +38,20 @@
 
 using namespace Glib;
 using namespace std;
+using namespace sigc;
 
 
 LASHWrapper::LASHWrapper(int* argc, char*** argv) 
-  : m_old_running(0), m_send_delayed_start(false), 
-    m_running_outside(false), m_lsi(NULL) {
+  : m_running(0),
+    m_old_running(0), 
+    m_send_delayed_start(false), 
+    m_lsi(0) {
   
   m_args = lash_extract_args(argc, argv);
-  
-  // initialise the shared memory segment we are using to tell
-  // the child process to start lashd (we can't use a pipe because
-  // vte_terminal_forkpty() would close it)
-  ostringstream oss;
-  oss<<"/glashctl_"<<"vte_you_bastard_"
-     <<(getenv("USER") == NULL ? "noone" : getenv("USER"))
-     <<"_"<<getpid();
-  m_shm_path = oss.str();
-  cerr<<m_shm_path<<endl;
-  int shm_fd = shm_open(m_shm_path.c_str(), O_RDWR | O_CREAT, 0600);
-  if (shm_fd == -1)
-    perror("Error opening shm file");
-  if (ftruncate(shm_fd, 2) == -1)
-    perror("Error truncating shm file");
-  m_start_flag = (char*)mmap(NULL, 1, PROT_READ | PROT_WRITE, MAP_SHARED, 
-			     shm_fd, 0);
-  if (m_start_flag == MAP_FAILED)
-    perror("Error mapping shm segment");
-  shm_unlink(m_shm_path.c_str());
-  *m_start_flag = 0;
-  m_running = m_start_flag + 1;
-  *m_running = 0;
   
   // check if lashd is already running
   if ((m_lsi = create_server_interface(0))) {
     m_send_delayed_start = true;
-    m_running_outside = true;
   }
   
   // check if lashd has started or stopped a couple of times every second
@@ -60,7 +60,16 @@ LASHWrapper::LASHWrapper(int* argc, char*** argv)
 
 
 void LASHWrapper::start_lashd() {
-  *m_start_flag = 1;
+  vector<string> argv;
+  argv.push_back("lashd");
+  try {
+    spawn_async(".", argv, SPAWN_SEARCH_PATH | SPAWN_DO_NOT_REAP_CHILD, 
+                slot<void>(), 0);
+    ++m_running;
+  }
+  catch (SpawnError& e) {
+    cerr<<"Spawn error: "<<e.what()<<endl;
+  }
 }
 
 
@@ -69,19 +78,15 @@ void LASHWrapper::stop_lashd() {
   /* This is how it works:
      - if there is no active session, just kill lashd
      - if there are active sessions, tell lashd to close them and wait
-       until they are all closed, unless it takes too much time, in which
-       case we just kill lashd anyway
+     until they are all closed, then kill lashd
   */
 
   if (!m_lsi || !m_lsi->has_session())
     really_stop_lashd();
   else {
-    m_lsi->close_all_sessions();
     m_lsi->signal_session_changed.
       connect(mem_fun(*this, &LASHWrapper::wait_for_sessions));
-    signal_timeout().
-      connect(bind_return(mem_fun(*this, &LASHWrapper::really_stop_lashd), 
-			  false), 10000);
+    m_lsi->close_all_sessions();
   }
 }
 
@@ -104,58 +109,37 @@ void LASHWrapper::close_session() {
 }
 
 
-void LASHWrapper::run_loop() {
-  cout<<"\033[34;1mHello!\033[0m"<<endl;
-  while (true) {
-    sleep(1);
-    if (*m_start_flag != 0) {
-      *m_start_flag = 0;
-      *m_running = 1;
-      cout<<"\033[34;1mStarting LASH server...\033[0m"<<endl;
-      system("lashd");
-      cout<<"\033[34;1mLASH server exited.\033[0m"<<endl;
-      *m_running = 0;
-    }
-  }
-}
-
-
 bool LASHWrapper::check_running() {
-  if (m_running_outside) {
-    if (m_send_delayed_start) {
-      m_send_delayed_start = false;
+
+  if (m_send_delayed_start) {
+    m_send_delayed_start = false;
+    signal_lashd_started();
+  }
+  else if (m_lsi && !m_lsi->is_valid()) {
+    signal_lashd_stopped();
+    delete m_lsi;
+    m_lsi = 0;
+  }
+  else if (m_running != m_old_running) {
+    m_old_running = m_running;
+    if ((m_lsi = create_server_interface(5)))
       signal_lashd_started();
-    }
-    if (!m_lsi || !m_lsi->is_valid()) {
-      m_running_outside = false;
-      signal_lashd_stopped();
-    }
   }
-  else if (*m_running != m_old_running) {
-    m_old_running = *m_running;
-    if (*m_running == 0) {
-      signal_lashd_stopped();
-      delete m_lsi;
-      m_lsi = NULL;
-    }
-    else {
-      if (m_lsi || (m_lsi = create_server_interface(5)))
-	signal_lashd_started();
-    }
-  }
+  
   return true;
 }
 
 
 LASHServerInterface* LASHWrapper::create_server_interface(int timeout) {
-  assert(m_lsi == NULL);
+  assert(m_lsi == 0);
   m_lsi = new LASHServerInterface(m_args, "glashctl", timeout);
   if (!m_lsi->is_valid()) {
     delete m_lsi;
-    m_lsi = NULL;
+    m_lsi = 0;
   }
   else {
     m_lsi->signal_session_changed.connect(signal_session_changed);
+    m_lsi->signal_event_received.connect(signal_event_received);
   }
   return m_lsi;
 }
@@ -170,7 +154,5 @@ void LASHWrapper::wait_for_sessions(const string& session) {
 
 
 void LASHWrapper::really_stop_lashd() {
-  delete m_lsi;
-  m_lsi = NULL;
   system("pkill lashd");
 }
