@@ -1,4 +1,4 @@
-THIS IS A VERY VERY EARLY ALPHA RELEASE! DON'T EXPECT ANYTHING TO WORK!
+GLASHCTL
 =======================================================================
 This is a simple applet for controlling the LASH Audio Session Handler.
 When you run it it will appear as a small LASH icon in your "notification
@@ -12,16 +12,19 @@ BUILDING IT
 ============================================================
 To build this program you will need the following libraries:
 
- * libgtkmm (2.4 or newer)
- * libvte (0.11.12 or newer)
- * liblash (0.5.0 or newer)
+ * libgtkmm (2.6.4 or newer)
+ * libvte (0.11.15 or newer)
+ * liblash (0.5.1 or newer)
 
 You will also need to have the LASH server, lashd, somewhere in your $PATH.
-To build the program, simply type 'make' in this directory. A program called
-glashctl should be generated.
+To build the program with the default configuration (install in /usr/local,
+compile with -g -O2 etc), simply type 'make' in this directory. If you want to
+change the configuration, use the configure script (run configure --help for
+details). When you type 'make' a program called glashctl should be generated,
+and when you type 'make install' it should be installed on your system.
 
-There is no 'make install' target, so you will have to run the program from
-the source directory.
+You need to install it before you run it, otherwise it won't find the LASH
+icon file and will not start.
 
 
 USING IT
@@ -29,21 +32,21 @@ USING IT
 To use the applet, simply run the program. If you have a standards-compliant
 system tray on your desktop a small LASH icon (a cardboard box with a 
 soundwave on it) should appear there. It is probably insensitive (greyed
-out), unless you were already running lashd. If you right-click the icon a
-menu will pop up where you can choose to start lashd. When lashd has started
-the icon should become sensitive (show colours), and you will be able to
-restore audio sessions, and when there is an active session, save it or close
-it. You can also quit the applet from the popup menu (but beware that this
-will also make lashd exit if you started it from the menu).
+out), unless you were already running lashd or have the LASH_START_SERVER
+environment variable set to 1. If you right-click the icon a menu will pop up
+where you can choose to start lashd. When lashd has started the icon should 
+become sensitive (show colours), and you will be able to restore audio 
+sessions, and when there is an active session, save it or close it. You can
+also quit the applet from the popup menu.
 
-You can also left-click the icon to open a message window that shows the
-output of lashd (if you started it from the menu).
+You can also left-click the icon to open a message window that shows 
+information about the events received from lashd.
 
 
 NOTES
 ============================================================
 The LASH icon was created by Thorsten Wilms for the LASH project
-(http://www.nongnu.org/lash).
+(http://lash.nongnu.org).
 
 I know that the GNOME HIG discourages using the notification area for 
 permanent icons and icons that have actions other than just opening a window
@@ -52,4 +55,4 @@ applets that work in both KDE and GNOME and in other window managers I'll do
 it anyway.
 
 
-Send bug reports and suggestions to Lars Luthman, larsl@users.sourceforge.net
+Send bug reports and suggestions to Lars Luthman, lars.luthman@gmail.com
