@@ -119,7 +119,10 @@ void LASHServerInterface::rename_session(const string& new_name) {
 
 
 bool LASHServerInterface::check_events() {
-
+  
+  if (!is_valid())
+    return true;
+  
   lash_event_t* event;
   while ((event = lash_get_event(m_client))) {
     
