@@ -100,7 +100,7 @@ void LASHWrapper::stop_lashd() {
   /* This is how it works:
      - if there is no active session, just kill lashd
      - if there are active sessions, tell lashd to close them and wait
-     until they are all closed, then kill lashd
+       until they are all closed, then kill lashd
   */
 
   if (!m_lsi || !m_lsi->has_session())

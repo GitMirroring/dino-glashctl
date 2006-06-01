@@ -47,7 +47,8 @@ TrayIcon::TrayIcon()
     m_restoreitem("Restore session"),
     m_saveitem("Save session"),
     m_closeitem("Close session"),
-    m_session_dialog("Select session", FILE_CHOOSER_ACTION_SELECT_FOLDER) {
+    m_session_dialog("Select session", FILE_CHOOSER_ACTION_SELECT_FOLDER),
+    m_lashd_running(false) {
   
   m_session_dialog.add_button(Stock::OK, RESPONSE_OK);
   m_session_dialog.add_button(Stock::CANCEL, RESPONSE_CANCEL);
