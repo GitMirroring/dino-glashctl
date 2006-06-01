@@ -60,16 +60,38 @@ LASHWrapper::LASHWrapper(int* argc, char*** argv)
 
 
 void LASHWrapper::start_lashd() {
-  vector<string> argv;
-  argv.push_back("lashd");
-  try {
-    spawn_async(".", argv, SPAWN_SEARCH_PATH | SPAWN_DO_NOT_REAP_CHILD, 
-                slot<void>(), 0);
+
+  // using the same double fork() trick as JACK does to prevent
+  // zombie children
+  int err = fork();
+  
+  // child process will run this statement
+  if (err == 0) {
+    switch (fork()) {
+      
+    // grandchild process will run this block
+    case 0:
+      setsid();
+      execlp("lashd", "lashd", NULL);
+      _exit(-1);
+      
+    // this block only runs if the second fork() fails
+    case -1:
+      _exit (-1);
+      
+    // exit the child process here to force the grandchild to become a child
+    // of init
+    default: 
+      _exit (0);
+    }
+  }
+  // if the fork succeeded, waitpid for the child
+  else if (err > 0) {
+    waitpid(err, NULL, 0);
     ++m_running;
   }
-  catch (SpawnError& e) {
-    cerr<<"Spawn error: "<<e.what()<<endl;
-  }
+  
+  // XXX else, print error message
 }
 
 
