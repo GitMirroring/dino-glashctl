@@ -40,8 +40,6 @@
 #include "trayicon.hpp"
 
 
-extern int errno;
-
 using namespace Gdk;
 using namespace Glib;
 using namespace Gtk;
@@ -57,9 +55,9 @@ TrayIcon::TrayIcon()
     m_stopitem("Stop session handler"),
     m_restoreitem("Restore session"),
     m_saveitem("Save session"),
+    m_closeitem("Close session"),
     m_setsessiondiritem("Move session directory"),
     m_setsessionnameitem("Rename session"),
-    m_closeitem("Close session"),
     m_session_dialog("Select session", FILE_CHOOSER_ACTION_SELECT_FOLDER),
     m_session_save_dialog("Enter directory name", FILE_CHOOSER_ACTION_SAVE),
     m_lashd_running(false) {
