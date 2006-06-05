@@ -21,6 +21,12 @@
 #include "terminal.hpp"
 
 
+using namespace Gdk;
+using namespace Gtk;
+using namespace sigc;
+using namespace std;
+
+
 Terminal::Terminal() : m_gobj((VteTerminal*)vte_terminal_new()) {
   
 }

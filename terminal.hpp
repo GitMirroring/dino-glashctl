@@ -27,34 +27,31 @@
 #include <vte/vte.h>
 
 
-using namespace std;
-using namespace Gtk;
-using namespace Glib;
-using namespace Gdk;
-
-
 class Terminal {
 public:
   Terminal();
   ~Terminal();
   
-  pid_t fork_command(const string& command, char** argv, char** env = NULL,
-                     const string& directory = "", bool lastlog = false, 
-                     bool utmp = false, bool wtmp = false);
+  pid_t fork_command(const std::string& command, char** argv, 
+                     char** env = NULL, const std::string& directory = "", 
+                     bool lastlog = false, bool utmp = false, 
+                     bool wtmp = false);
   
-  pid_t forkpty(char** env = NULL, const string& directory = "", 
+  pid_t forkpty(char** env = NULL, const std::string& directory = "", 
                 bool lastlog = false, bool utmp = false, bool wtmp = false);
   
-  void set_color_background(const Color& color);
+  void set_color_background(const Gdk::Color& color);
   
-  void feed(const string& data);
+  void feed(const std::string& data);
   
   void set_background_transparent(bool transparent = true);
   
-  operator Widget& () { return *wrap((GtkWidget*)m_gobj); }
+  operator Gtk::Widget& () { return *Glib::wrap((GtkWidget*)m_gobj); }
   
 private:
+  
   VteTerminal* m_gobj;
+  
 };
 
 

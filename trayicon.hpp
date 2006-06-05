@@ -30,14 +30,7 @@
 #include <gtkmm/filechooserdialog.h>
 
 
-using namespace Gdk;
-using namespace Gtk;
-using namespace Glib;
-using namespace sigc;
-using namespace std;
-
-
-class TrayIcon : public EventBox {
+class TrayIcon : public Gtk::EventBox {
 public:
 
   TrayIcon();
@@ -46,15 +39,15 @@ public:
   
   void lashd_started();
   void lashd_stopped();
-  void session_changed(const string& name);
+  void session_changed(const std::string& name);
   
   sigc::signal<void> signal_start_lashd;
   sigc::signal<void> signal_stop_lashd;
   sigc::signal<void> signal_save_session;
-  sigc::signal<void, const string&> signal_set_session_dir;
-  sigc::signal<void, const string&> signal_set_session_name;
+  sigc::signal<void, const std::string&> signal_set_session_dir;
+  sigc::signal<void, const std::string&> signal_set_session_name;
   sigc::signal<void> signal_close_session;
-  sigc::signal<void, const string&> signal_restore_session;
+  sigc::signal<void, const std::string&> signal_restore_session;
   sigc::signal<void> signal_toggle_window;
   
 private:
@@ -66,19 +59,19 @@ private:
 
   std::string m_session_name;
   
-  RefPtr<Pixbuf> m_pixbuf;
-  IconSet m_iconset;
+  Glib::RefPtr<Gdk::Pixbuf> m_pixbuf;
+  Gtk::IconSet m_iconset;
   Gtk::Image m_image;
-  Menu m_menu;
-  MenuItem m_startitem;
-  MenuItem m_stopitem;
-  MenuItem m_restoreitem;
-  MenuItem m_saveitem;
-  MenuItem m_closeitem;
-  MenuItem m_setsessiondiritem;
-  MenuItem m_setsessionnameitem;
-  FileChooserDialog m_session_dialog;
-  FileChooserDialog m_session_save_dialog;
+  Gtk::Menu m_menu;
+  Gtk::MenuItem m_startitem;
+  Gtk::MenuItem m_stopitem;
+  Gtk::MenuItem m_restoreitem;
+  Gtk::MenuItem m_saveitem;
+  Gtk::MenuItem m_closeitem;
+  Gtk::MenuItem m_setsessiondiritem;
+  Gtk::MenuItem m_setsessionnameitem;
+  Gtk::FileChooserDialog m_session_dialog;
+  Gtk::FileChooserDialog m_session_save_dialog;
   
   bool m_lashd_running;
   

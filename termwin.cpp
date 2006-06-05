@@ -33,6 +33,11 @@
 #include "termwin.hpp"
 
 
+using namespace Gtk;
+using namespace sigc;
+using namespace std;
+
+
 TermWin::TermWin(LASHWrapper& lashd) : m_lashd(lashd) {
   set_title("LASH");
   Notebook* notebook = manage(new Notebook);
