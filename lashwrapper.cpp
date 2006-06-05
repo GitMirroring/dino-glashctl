@@ -119,6 +119,18 @@ void LASHWrapper::restore_session(const string& dir) {
 }
 
 
+void LASHWrapper::set_session_dir(const string& dir) {
+  if (m_lsi)
+    m_lsi->set_session_dir(dir);
+} 
+
+
+void LASHWrapper::set_session_name(const string &name) {
+  if (m_lsi)
+    m_lsi->rename_session(name);
+}
+
+
 void LASHWrapper::save_session() {
   if (m_lsi)
     m_lsi->save_session();

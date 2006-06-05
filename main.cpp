@@ -73,6 +73,10 @@ int main(int argc, char** argv) {
                                            &LASHWrapper::save_session));
   icon.signal_restore_session.connect(mem_fun(lashd, 
                                               &LASHWrapper::restore_session));
+  icon.signal_set_session_dir.connect(mem_fun(lashd, 
+                                              &LASHWrapper::set_session_dir));
+  icon.signal_set_session_name.connect(mem_fun(lashd, 
+                                              &LASHWrapper::set_session_name));
   icon.signal_toggle_window.connect(mem_fun(window, 
                                             &TermWin::toggle_visibility));
   lashd.signal_lashd_started.connect(mem_fun(icon, &TrayIcon::lashd_started));

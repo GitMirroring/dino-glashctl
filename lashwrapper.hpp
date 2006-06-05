@@ -39,6 +39,8 @@ public:
   
   void restore_session(const std::string& dir);
   void save_session();
+  void set_session_dir(const std::string& dir);
+  void set_session_name(const std::string& name);
   void close_session();
   
   sigc::signal<void> signal_lashd_started;

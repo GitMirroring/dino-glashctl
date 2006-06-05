@@ -78,6 +78,16 @@ void LASHServerInterface::restore_session(const string& directory) {
 }
 
 
+void LASHServerInterface::set_session_dir(const string& directory) {
+  if (is_valid() && has_session()) {
+    lash_event_t* event = lash_event_new_with_type(LASH_Project_Dir);
+    lash_event_set_string(event, directory.c_str());
+    lash_event_set_project(event, m_projects.begin()->name.c_str());
+    lash_send_event(m_client, event);
+  }
+}
+
+
 void LASHServerInterface::save_session() {
   if (is_valid() && has_session()) {
     lash_event_t* event = lash_event_new_with_type(LASH_Save);

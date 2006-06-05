@@ -50,6 +50,9 @@ public:
   
   /** This tells the server to restore the session in the given directory. */
   void restore_session(const std::string& directory);
+
+  /** This tells the server to set the directory for this session */
+  void set_session_dir(const std::string& directory);
   
   /** This tells the server to save the current session. */
   void save_session();

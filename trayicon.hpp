@@ -51,6 +51,8 @@ public:
   sigc::signal<void> signal_start_lashd;
   sigc::signal<void> signal_stop_lashd;
   sigc::signal<void> signal_save_session;
+  sigc::signal<void, const string&> signal_set_session_dir;
+  sigc::signal<void, const string&> signal_set_session_name;
   sigc::signal<void> signal_close_session;
   sigc::signal<void, const string&> signal_restore_session;
   sigc::signal<void> signal_toggle_window;
@@ -59,6 +61,10 @@ private:
   
   void do_restore();
   void do_quit();
+  void do_set_session_name();
+  void do_set_session_dir();
+
+  std::string m_session_name;
   
   RefPtr<Pixbuf> m_pixbuf;
   IconSet m_iconset;
@@ -69,7 +75,10 @@ private:
   MenuItem m_restoreitem;
   MenuItem m_saveitem;
   MenuItem m_closeitem;
+  MenuItem m_setsessiondiritem;
+  MenuItem m_setsessionnameitem;
   FileChooserDialog m_session_dialog;
+  FileChooserDialog m_session_save_dialog;
   
   bool m_lashd_running;
   
