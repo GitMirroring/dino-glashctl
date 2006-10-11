@@ -1,5 +1,5 @@
 PACKAGE_NAME = glashctl
-PACKAGE_VERSION = 0.3.1
+PACKAGE_VERSION = 0.3.2
 PKG_DEPS = gtkmm-2.4>=2.10.1 lash-1.0>=0.5.1
 
 DATA = lash_96px.png

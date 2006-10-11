@@ -94,6 +94,7 @@ TrayIcon::TrayIcon()
   }
   
   set(m_inactive_pixbuf);
+  set_tooltip("Linux Audio Session Handler");
   
   m_session_dialog.add_button(Stock::OK, RESPONSE_OK);
   m_session_dialog.add_button(Stock::CANCEL, RESPONSE_CANCEL);
