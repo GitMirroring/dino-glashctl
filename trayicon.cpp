@@ -34,6 +34,7 @@
 #include <gtkmm/main.h>
 #include <gtkmm/messagedialog.h>
 #include <gtkmm/entry.h>
+#include <gtk/gtksignal.h>
 
 #include <sigc++/sigc++.h>
 
@@ -48,12 +49,11 @@ using namespace std;
 
 
 TrayIcon::TrayIcon() 
-  : m_pixbuf(Pixbuf::create_from_file(DATA_DIR "/lash_96px.png")),
-    m_iconset(m_pixbuf),
-    m_image(m_iconset, ICON_SIZE_LARGE_TOOLBAR),
+  : m_active_pixbuf(Pixbuf::create_from_file(DATA_DIR "/lash_96px.png")),
     m_startitem("Start session handler"),
     m_stopitem("Stop session handler"),
     m_restoreitem("Restore session"),
+    m_restorerecentitem("Restore recent"),
     m_saveitem("Save session"),
     m_closeitem("Close session"),
     m_setsessiondiritem("Move session directory"),
@@ -61,6 +61,39 @@ TrayIcon::TrayIcon()
     m_session_dialog("Select session", FILE_CHOOSER_ACTION_SELECT_FOLDER),
     m_session_save_dialog("Enter directory name", FILE_CHOOSER_ACTION_SAVE),
     m_lashd_running(false) {
+  
+  //m_active_pixbuf = get_pixbuf();
+  m_inactive_pixbuf = m_active_pixbuf->copy();
+  
+  // create an "insensitive" version of the icon
+  int n_channels = m_inactive_pixbuf->get_n_channels();
+  if (m_inactive_pixbuf->get_colorspace() == COLORSPACE_RGB &&
+      m_inactive_pixbuf->get_bits_per_sample() == 8 &&
+      m_inactive_pixbuf->get_has_alpha() &&
+      n_channels == 4) {
+    
+    int width = m_inactive_pixbuf->get_width();
+    int height = m_inactive_pixbuf->get_height();
+    int rowstride = m_inactive_pixbuf->get_rowstride();
+    guint8* pixels = m_inactive_pixbuf->get_pixels();
+    
+    for (int y = 0; y < height; ++y) {
+      for (int x = 0; x < width; ++x) {
+        guint8* p = pixels + y * rowstride + x * n_channels;
+        guint8& red = p[0];
+        guint8& green = p[1];
+        guint8& blue = p[2];
+        guint8& alpha = p[3];
+        guint8 average = guint8((float(red) + float(green) + float(blue)) / 3);
+        red = average;
+        green = average;
+        blue = average;
+        alpha /= 2;
+      }
+    }
+  }
+  
+  set(m_inactive_pixbuf);
   
   m_session_dialog.add_button(Stock::OK, RESPONSE_OK);
   m_session_dialog.add_button(Stock::CANCEL, RESPONSE_CANCEL);
@@ -70,18 +103,15 @@ TrayIcon::TrayIcon()
   m_session_save_dialog.add_button(Stock::CANCEL, RESPONSE_CANCEL);
   m_session_save_dialog.set_default_response(RESPONSE_OK);
 
-  m_image.set_sensitive(false);
-  add(m_image);
-  show_all();
-  
-  set_events(BUTTON_PRESS_MASK);
-  
   m_menu.append(m_restoreitem);
   m_restoreitem.set_sensitive(false);
   m_restoreitem.signal_activate().connect(mem_fun(*this, 
                                                   &TrayIcon::do_restore));
-
-m_menu.append(m_setsessionnameitem);
+  m_menu.append(m_restorerecentitem);
+  m_restorerecentitem.set_sensitive(false);
+  m_restorerecentitem.set_submenu(m_restorerecentmenu);
+  
+  m_menu.append(m_setsessionnameitem);
   m_setsessionnameitem.set_sensitive(false);
   m_setsessionnameitem.signal_activate().
     connect(mem_fun(*this, &TrayIcon::do_set_session_name));
@@ -112,32 +142,30 @@ m_menu.append(m_setsessionnameitem);
   m_menu.append(*quititem);
   
   m_menu.show_all();
-}
-
-
-bool TrayIcon::on_button_press_event(GdkEventButton* event) {
-  if (event->button == 1)
-    signal_toggle_window();
-  if (event->button == 3)
-    m_menu.popup(event->button, event->time);
-  return true;
+  
+  // we need to use the C API here since the signal isn't wrapped yet (gtkmm 2.10.1)
+  g_signal_connect(G_OBJECT(gobj()), "popup-menu",
+                   GTK_SIGNAL_FUNC(&TrayIcon::popup_menu), (void*)this);
+  
 }
 
 
 void TrayIcon::lashd_started() {
-  m_image.set_sensitive(true);
+  set(m_active_pixbuf);
   m_startitem.set_sensitive(false);
   m_stopitem.set_sensitive(true);
   m_restoreitem.set_sensitive(true);
+  m_restorerecentitem.set_sensitive(true);
   m_lashd_running = true;
 }
 
 
 void TrayIcon::lashd_stopped() {
-  m_image.set_sensitive(false);
+  set(m_inactive_pixbuf);
   m_stopitem.set_sensitive(false);
   m_startitem.set_sensitive(true);
   m_restoreitem.set_sensitive(false);
+  m_restorerecentitem.set_sensitive(false);
   m_saveitem.set_sensitive(false);
   m_setsessiondiritem.set_sensitive(false);
   m_setsessionnameitem.set_sensitive(false);
@@ -162,13 +190,14 @@ void TrayIcon::session_changed(const string& name) {
     m_closeitem.set_sensitive(false);
     m_stopitem.set_sensitive(true);
     m_restoreitem.set_sensitive(true);
+    m_restorerecentitem.set_sensitive(false);
     dynamic_cast<Label*>(m_saveitem.get_child())->set_text("Save session");
     dynamic_cast<Label*>(m_closeitem.get_child())->set_text("Close session");
     dynamic_cast<Label*>(m_setsessiondiritem.get_child())->
       set_text("Move session directory");
     dynamic_cast<Label*>(m_setsessionnameitem.get_child())->
       set_text("Rename session");
-}
+  }
   else {
     dynamic_cast<Label*>(m_saveitem.get_child())->
       set_text(string("Save '") + name + "'");
@@ -184,6 +213,7 @@ void TrayIcon::session_changed(const string& name) {
     m_closeitem.set_sensitive(true);
     m_stopitem.set_sensitive(false);
     m_restoreitem.set_sensitive(false);
+    m_restorerecentitem.set_sensitive(false);
   }
 }
 
@@ -246,4 +276,10 @@ void TrayIcon::do_quit() {
   }
   else
     Main::quit();
+}
+
+
+void TrayIcon::popup_menu(GtkStatusIcon* obj, guint button, 
+                          guint activate_time, gpointer data) {
+  static_cast<TrayIcon*>(data)->m_menu.popup(button, activate_time);
 }

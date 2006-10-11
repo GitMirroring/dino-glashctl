@@ -28,14 +28,13 @@
 #include <gtkmm/image.h>
 #include <gtkmm/menu.h>
 #include <gtkmm/filechooserdialog.h>
+#include <gtkmm/statusicon.h>
 
 
-class TrayIcon : public Gtk::EventBox {
+class TrayIcon : public Gtk::StatusIcon {
 public:
 
   TrayIcon();
-  
-  bool on_button_press_event(GdkEventButton* event);
   
   void lashd_started();
   void lashd_stopped();
@@ -56,16 +55,21 @@ private:
   void do_quit();
   void do_set_session_name();
   void do_set_session_dir();
-
+  
+  static void popup_menu(GtkStatusIcon* obj, guint button, 
+                         guint activate_time, gpointer data);
+  
   std::string m_session_name;
   
-  Glib::RefPtr<Gdk::Pixbuf> m_pixbuf;
-  Gtk::IconSet m_iconset;
-  Gtk::Image m_image;
+  Glib::RefPtr<Gdk::Pixbuf> m_active_pixbuf;
+  Glib::RefPtr<Gdk::Pixbuf> m_inactive_pixbuf;
   Gtk::Menu m_menu;
+  Gtk::Menu m_restorerecentmenu;
+  
   Gtk::MenuItem m_startitem;
   Gtk::MenuItem m_stopitem;
   Gtk::MenuItem m_restoreitem;
+  Gtk::MenuItem m_restorerecentitem;
   Gtk::MenuItem m_saveitem;
   Gtk::MenuItem m_closeitem;
   Gtk::MenuItem m_setsessiondiritem;

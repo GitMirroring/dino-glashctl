@@ -24,9 +24,8 @@
 #include <gtk/gtk.h>
 #include <gtkmm.h>
 
-#include "eggtrayicon.h"
 #include "lashwrapper.hpp"
-#include "termwin.hpp"
+//#include "termwin.hpp"
 #include "trayicon.hpp"
 
 
@@ -62,7 +61,6 @@ int main(int argc, char** argv) {
   Main kit(argc, argv);
   LASHWrapper lashd(&argc, &argv);
   TrayIcon icon;
-  TermWin window(lashd);
   
   // connect the signals
   icon.signal_start_lashd.connect(mem_fun(lashd, &LASHWrapper::start_lashd));
@@ -77,20 +75,14 @@ int main(int argc, char** argv) {
                                               &LASHWrapper::set_session_dir));
   icon.signal_set_session_name.connect(mem_fun(lashd, 
                                               &LASHWrapper::set_session_name));
-  icon.signal_toggle_window.connect(mem_fun(window, 
-                                            &TermWin::toggle_visibility));
+  //icon.signal_toggle_window.connect(mem_fun(window, 
+  //                                          &TermWin::toggle_visibility));
   lashd.signal_lashd_started.connect(mem_fun(icon, &TrayIcon::lashd_started));
   lashd.signal_lashd_stopped.connect(mem_fun(icon, &TrayIcon::lashd_stopped));
   lashd.signal_session_changed.connect(mem_fun(icon, 
                                                &TrayIcon::session_changed));
-  lashd.signal_event_received.connect(mem_fun(window, &TermWin::print_msg));
+  //lashd.signal_event_received.connect(mem_fun(window, &TermWin::print_msg));
   signal_timeout().connect(&check_death, 100);
-  
-  // add the tray icon in the notification area
-  EggTrayIcon* egg_icon = egg_tray_icon_new("glashctl");
-  gtk_container_add(GTK_CONTAINER((GtkWidget*)egg_icon), 
-                    (GtkWidget*)icon.gobj());
-  gtk_widget_show_all((GtkWidget*)egg_icon);
   
   // run
   kit.run();
