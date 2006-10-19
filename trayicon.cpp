@@ -58,7 +58,7 @@ TrayIcon::TrayIcon()
     m_closeitem("Close session"),
     m_setsessiondiritem("Move session directory"),
     m_setsessionnameitem("Rename session"),
-    m_session_dialog("Select session", FILE_CHOOSER_ACTION_SELECT_FOLDER),
+    //m_session_dialog("Select session", FILE_CHOOSER_ACTION_SELECT_FOLDER),
     m_session_save_dialog("Enter directory name", FILE_CHOOSER_ACTION_SAVE),
     m_lashd_running(false) {
   
@@ -258,8 +258,10 @@ void TrayIcon::do_set_session_name() {
 
 
 void TrayIcon::do_restore() {
-  if (m_session_dialog.run() == RESPONSE_OK)
+  if (m_session_dialog.run() == RESPONSE_OK) {
     signal_restore_session(m_session_dialog.get_filename());
+    m_session_dialog.set_filename(m_session_dialog.get_current_folder());
+  }
   m_session_dialog.hide();
 }
 

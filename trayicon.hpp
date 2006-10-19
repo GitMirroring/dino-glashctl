@@ -30,6 +30,8 @@
 #include <gtkmm/filechooserdialog.h>
 #include <gtkmm/statusicon.h>
 
+#include "sessionchooserdialog.hpp"
+
 
 class TrayIcon : public Gtk::StatusIcon {
 public:
@@ -74,7 +76,7 @@ private:
   Gtk::MenuItem m_closeitem;
   Gtk::MenuItem m_setsessiondiritem;
   Gtk::MenuItem m_setsessionnameitem;
-  Gtk::FileChooserDialog m_session_dialog;
+  SessionChooserDialog m_session_dialog;
   Gtk::FileChooserDialog m_session_save_dialog;
   
   bool m_lashd_running;
