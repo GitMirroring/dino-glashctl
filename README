@@ -39,9 +39,6 @@ become sensitive (show colours), and you will be able to restore audio
 sessions, and when there is an active session, save it, close it, rename it
 or change its directory. You can also quit the applet from the popup menu.
 
-You can also left-click the icon to open a message window that shows 
-information about the events received from lashd.
-
 
 NOTES
 ============================================================

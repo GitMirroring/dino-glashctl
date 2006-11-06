@@ -65,9 +65,12 @@ private:
   
   Glib::RefPtr<Gdk::Pixbuf> m_active_pixbuf;
   Glib::RefPtr<Gdk::Pixbuf> m_inactive_pixbuf;
+
   Gtk::Menu m_menu;
   Gtk::Menu m_restorerecentmenu;
+  Gtk::Menu m_connect_menu;
   
+  Gtk::MenuItem m_connectitem;
   Gtk::MenuItem m_startitem;
   Gtk::MenuItem m_stopitem;
   Gtk::MenuItem m_restoreitem;
@@ -76,6 +79,7 @@ private:
   Gtk::MenuItem m_closeitem;
   Gtk::MenuItem m_setsessiondiritem;
   Gtk::MenuItem m_setsessionnameitem;
+  
   SessionChooserDialog m_session_dialog;
   Gtk::FileChooserDialog m_session_save_dialog;
   

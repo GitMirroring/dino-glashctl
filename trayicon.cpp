@@ -50,6 +50,7 @@ using namespace std;
 
 TrayIcon::TrayIcon() 
   : m_active_pixbuf(Pixbuf::create_from_file(DATA_DIR "/lash_96px.png")),
+    m_connectitem("Connect"),
     m_startitem("Start session handler"),
     m_stopitem("Stop session handler"),
     m_restoreitem("Restore session"),
@@ -103,7 +104,11 @@ TrayIcon::TrayIcon()
   m_session_save_dialog.add_button(Stock::OK, RESPONSE_OK);
   m_session_save_dialog.add_button(Stock::CANCEL, RESPONSE_CANCEL);
   m_session_save_dialog.set_default_response(RESPONSE_OK);
-
+  
+  m_menu.append(m_connectitem);
+  m_connectitem.set_submenu(m_connect_menu);
+  m_menu.append(*manage(new SeparatorMenuItem));
+  
   m_menu.append(m_restoreitem);
   m_restoreitem.set_sensitive(false);
   m_restoreitem.signal_activate().connect(mem_fun(*this, 

@@ -24,6 +24,7 @@
 #include <gtk/gtk.h>
 #include <gtkmm.h>
 
+#include "jackwrapper.hpp"
 #include "lashwrapper.hpp"
 //#include "termwin.hpp"
 #include "trayicon.hpp"
@@ -50,6 +51,16 @@ bool check_death() {
 }
 
 
+void hellooo(string a, string b) {
+  cerr<<"added: "<<a<<" "<<b<<endl;
+}
+
+
+void holleee(string a) {
+  cerr<<"removed: "<<a<<endl;
+}
+
+
 int main(int argc, char** argv) {
   
   // exit cleanly when interrupted by the user
@@ -60,6 +71,7 @@ int main(int argc, char** argv) {
   // create the objects
   Main kit(argc, argv);
   LASHWrapper lashd(&argc, &argv);
+  JACKWrapper jackd("glashctl");
   TrayIcon icon;
   
   // connect the signals
@@ -75,18 +87,20 @@ int main(int argc, char** argv) {
                                               &LASHWrapper::set_session_dir));
   icon.signal_set_session_name.connect(mem_fun(lashd, 
                                               &LASHWrapper::set_session_name));
-  //icon.signal_toggle_window.connect(mem_fun(window, 
-  //                                          &TermWin::toggle_visibility));
   lashd.signal_lashd_started.connect(mem_fun(icon, &TrayIcon::lashd_started));
   lashd.signal_lashd_stopped.connect(mem_fun(icon, &TrayIcon::lashd_stopped));
   lashd.signal_session_changed.connect(mem_fun(icon, 
                                                &TrayIcon::session_changed));
-  //lashd.signal_event_received.connect(mem_fun(window, &TermWin::print_msg));
   signal_timeout().connect(&check_death, 100);
+  
+  jackd.signal_input_added.connect(&hellooo);
+  jackd.signal_output_added.connect(&hellooo);
+  jackd.signal_input_removed.connect(&holleee);
+  jackd.signal_output_removed.connect(&holleee);
   
   // run
   kit.run();
-  
+
   return 0;
 }
 
