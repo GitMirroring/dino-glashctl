@@ -80,6 +80,7 @@ private:
   Glib::RefPtr<Gdk::Pixbuf> m_active_pixbuf;
   Glib::RefPtr<Gdk::Pixbuf> m_inactive_pixbuf;
   Glib::RefPtr<Gdk::Pixbuf> m_midi_pixbuf;
+  Glib::RefPtr<Gdk::Pixbuf> m_audio_pixbuf;
 
   Gtk::Menu m_menu;
   Gtk::Menu m_restorerecentmenu;

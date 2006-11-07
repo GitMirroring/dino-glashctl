@@ -38,6 +38,8 @@
 
 #include <sigc++/sigc++.h>
 
+#include <jack/types.h>
+
 #include "trayicon.hpp"
 
 
@@ -51,6 +53,7 @@ using namespace std;
 TrayIcon::TrayIcon() 
   : m_active_pixbuf(Pixbuf::create_from_file(DATA_DIR "/lash_96px.png")),
     m_midi_pixbuf(Pixbuf::create_from_file(DATA_DIR "/tinykeyboard.png")),
+    m_audio_pixbuf(Pixbuf::create_from_file(DATA_DIR "/tinywave.png")),
     m_connectitem("Connect"),
     m_startitem("Start session handler"),
     m_stopitem("Stop session handler"),
@@ -314,7 +317,10 @@ void TrayIcon::add_input(const std::string& name, const std::string& type) {
 void TrayIcon::add_output(const std::string& name, const std::string& type) {
   m_porttype[name] = type;
   ImageMenuItem* mi = manage(new ImageMenuItem(name));
-  mi->set_image(*manage(new Gtk::Image(m_midi_pixbuf)));
+  if (type == JACK_DEFAULT_MIDI_TYPE)
+    mi->set_image(*manage(new Gtk::Image(m_midi_pixbuf)));
+  else if (type == JACK_DEFAULT_AUDIO_TYPE)
+    mi->set_image(*manage(new Gtk::Image(m_audio_pixbuf)));
   Menu* m = manage(new Menu);
   std::set<string>::const_iterator siter;
   for (siter = m_inputs.begin(); siter != m_inputs.end(); ++siter) {
