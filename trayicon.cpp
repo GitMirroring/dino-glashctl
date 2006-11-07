@@ -356,7 +356,7 @@ void TrayIcon::add_input(const std::string& name, const std::string& type) {
 void TrayIcon::add_output(const std::string& name, const std::string& type) {
   m_porttype[name] = type;
   ImageMenuItem* mi = manage(new ImageMenuItem(name));
-  if (type == JACK_DEFAULT_MIDI_TYPE)
+  if (type == "8 bit raw midi")
     mi->set_image(*manage(new Gtk::Image(m_midi_pixbuf)));
   else if (type == JACK_DEFAULT_AUDIO_TYPE)
     mi->set_image(*manage(new Gtk::Image(m_audio_pixbuf)));
