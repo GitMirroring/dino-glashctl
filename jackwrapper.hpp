@@ -22,6 +22,7 @@
 #define JACKWRAPPER_HPP
 
 #include <map>
+#include <set>
 #include <string>
 
 #include <semaphore.h>
@@ -30,21 +31,29 @@
 #include <jack/jack.h>
 
 
-class JACKWrapper {
+class JACKWrapper : public sigc::trackable {
 public:
   
   JACKWrapper(const std::string& client_name);
   ~JACKWrapper();
+
+  void connect(const std::string& output, const std::string& input);
+  void disconnect(const std::string& output, const std::string& input);
+  
+  void force_check();
   
   sigc::signal<void, std::string, std::string> signal_input_added;
   sigc::signal<void, std::string> signal_input_removed;
   sigc::signal<void, std::string, std::string> signal_output_added;
   sigc::signal<void, std::string> signal_output_removed;
+  sigc::signal<void, std::string, std::string> signal_connected;
+  sigc::signal<void, std::string, std::string> signal_disconnected;
   
 protected:
   
   static void port_registration_callback(jack_port_id_t, int, void *arg);
-  
+  static int graph_order_callback(void* arg);
+
   bool check_portreg();
   
   jack_client_t* m_client;
@@ -54,6 +63,7 @@ protected:
     std::string type;
     bool is_input;
     bool flag;
+    std::map<std::string, bool> connections;
   };
   
   std::map<std::string, PortInfo> m_ports;

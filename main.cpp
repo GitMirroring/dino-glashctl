@@ -51,16 +51,6 @@ bool check_death() {
 }
 
 
-void hellooo(string a, string b) {
-  cerr<<"added: "<<a<<" "<<b<<endl;
-}
-
-
-void holleee(string a) {
-  cerr<<"removed: "<<a<<endl;
-}
-
-
 int main(int argc, char** argv) {
   
   // exit cleanly when interrupted by the user
@@ -77,26 +67,31 @@ int main(int argc, char** argv) {
   // connect the signals
   icon.signal_start_lashd.connect(mem_fun(lashd, &LASHWrapper::start_lashd));
   icon.signal_stop_lashd.connect(mem_fun(lashd, &LASHWrapper::stop_lashd));
-  icon.signal_close_session.connect(mem_fun(lashd, 
-                                            &LASHWrapper::close_session));
-  icon.signal_save_session.connect(mem_fun(lashd, 
-                                           &LASHWrapper::save_session));
-  icon.signal_restore_session.connect(mem_fun(lashd, 
-                                              &LASHWrapper::restore_session));
-  icon.signal_set_session_dir.connect(mem_fun(lashd, 
-                                              &LASHWrapper::set_session_dir));
-  icon.signal_set_session_name.connect(mem_fun(lashd, 
-                                              &LASHWrapper::set_session_name));
+  icon.signal_close_session.connect(mem_fun(lashd,&LASHWrapper::close_session));
+  icon.signal_save_session.connect(mem_fun(lashd, &LASHWrapper::save_session));
+  icon.signal_restore_session.
+    connect(mem_fun(lashd, &LASHWrapper::restore_session));
+  icon.signal_set_session_dir.
+    connect(mem_fun(lashd, &LASHWrapper::set_session_dir));
+  icon.signal_set_session_name.
+    connect(mem_fun(lashd, &LASHWrapper::set_session_name));
+  icon.signal_connect.connect(mem_fun(jackd, &JACKWrapper::connect));
+  icon.signal_disconnect.connect(mem_fun(jackd, &JACKWrapper::disconnect));
+
   lashd.signal_lashd_started.connect(mem_fun(icon, &TrayIcon::lashd_started));
   lashd.signal_lashd_stopped.connect(mem_fun(icon, &TrayIcon::lashd_stopped));
-  lashd.signal_session_changed.connect(mem_fun(icon, 
-                                               &TrayIcon::session_changed));
-  signal_timeout().connect(&check_death, 100);
+  lashd.signal_session_changed.
+    connect(mem_fun(icon, &TrayIcon::session_changed));
+
+  jackd.signal_input_added.connect(mem_fun(icon, &TrayIcon::add_input));
+  jackd.signal_input_removed.connect(mem_fun(icon, &TrayIcon::remove_input));
+  jackd.signal_output_added.connect(mem_fun(icon, &TrayIcon::add_output));
+  jackd.signal_output_removed.connect(mem_fun(icon, &TrayIcon::remove_output));
+  jackd.signal_connected.connect(mem_fun(icon, &TrayIcon::connect));
+  jackd.signal_disconnected.connect(mem_fun(icon, &TrayIcon::disconnect));
+  jackd.force_check();
   
-  jackd.signal_input_added.connect(&hellooo);
-  jackd.signal_output_added.connect(&hellooo);
-  jackd.signal_input_removed.connect(&holleee);
-  jackd.signal_output_removed.connect(&holleee);
+  signal_timeout().connect(&check_death, 100);
   
   // run
   kit.run();

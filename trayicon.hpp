@@ -22,6 +22,8 @@
 #define TRAYICON_HPP
 
 #include <string>
+#include <map>
+#include <set>
 
 #include <gtkmm/eventbox.h>
 #include <gtkmm/iconset.h>
@@ -42,6 +44,13 @@ public:
   void lashd_stopped();
   void session_changed(const std::string& name);
   
+  void add_input(const std::string& name, const std::string& type);
+  void add_output(const std::string& name, const std::string& type);
+  void remove_input(const std::string& name);
+  void remove_output(const std::string& name);
+  void connect(const std::string& output, const std::string& input);
+  void disconnect(const std::string& output, const std::string& input);
+  
   sigc::signal<void> signal_start_lashd;
   sigc::signal<void> signal_stop_lashd;
   sigc::signal<void> signal_save_session;
@@ -50,6 +59,9 @@ public:
   sigc::signal<void> signal_close_session;
   sigc::signal<void, const std::string&> signal_restore_session;
   sigc::signal<void> signal_toggle_window;
+  
+  sigc::signal<void, std::string, std::string> signal_connect;
+  sigc::signal<void, std::string, std::string> signal_disconnect;
   
 private:
   
@@ -60,6 +72,8 @@ private:
   
   static void popup_menu(GtkStatusIcon* obj, guint button, 
                          guint activate_time, gpointer data);
+  
+  void toggle_connection(const std::string& output, const std::string& input);
   
   std::string m_session_name;
   
@@ -86,6 +100,13 @@ private:
   bool m_lashd_running;
   
   sigc::signal<void> internal_signal_lashd_stopped;
+  
+  std::map<std::string, Gtk::MenuItem*> m_outputs;
+  std::set<std::string> m_inputs;
+  std::map<Gtk::MenuItem*, std::map<std::string, Gtk::CheckMenuItem*> > 
+  m_inputitems;
+  std::map<std::string, std::string> m_porttype;
+  
 };
 
 

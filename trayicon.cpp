@@ -291,3 +291,120 @@ void TrayIcon::popup_menu(GtkStatusIcon* obj, guint button,
                           guint activate_time, gpointer data) {
   static_cast<TrayIcon*>(data)->m_menu.popup(button, activate_time);
 }
+
+
+void TrayIcon::add_input(const std::string& name, const std::string& type) {
+  m_porttype[name] = type;
+  m_inputs.insert(name);
+  map<string, MenuItem*>::iterator iter;
+  for (iter = m_outputs.begin(); iter != m_outputs.end(); ++iter) {
+    if (m_porttype[iter->first] == type) {
+      CheckMenuItem* mi = manage(new CheckMenuItem(name));
+      iter->second->get_submenu()->append(*mi);
+      m_inputitems[iter->second][name] = mi;
+      iter->second->get_submenu()->show_all();
+      mi->signal_activate().
+        connect(bind(bind(mem_fun(*this, &TrayIcon::toggle_connection), name),
+                     iter->first));
+    }
+  }
+}
+
+
+void TrayIcon::add_output(const std::string& name, const std::string& type) {
+  m_porttype[name] = type;
+  MenuItem* mi = manage(new MenuItem(name));
+  Menu* m = manage(new Menu);
+  std::set<string>::const_iterator siter;
+  for (siter = m_inputs.begin(); siter != m_inputs.end(); ++siter) {
+    if (m_porttype[*siter] == type) {
+      CheckMenuItem* mi2 = manage(new CheckMenuItem(*siter));
+      mi2->signal_activate().
+        connect(bind(bind(mem_fun(*this, &TrayIcon::toggle_connection), *siter),
+                     name));
+      m_inputitems[mi][*siter] = mi2;
+      m->append(*mi2);
+    }
+  }
+  mi->set_submenu(*m);
+  m_connect_menu.append(*mi);
+  m_outputs[name] = mi;
+  m_connect_menu.show_all();
+}
+
+
+void TrayIcon::remove_input(const std::string& name) {
+  map<string, string>::iterator titer = m_porttype.find(name);
+  m_porttype.erase(titer);
+  
+  map<MenuItem*, map<string, CheckMenuItem*> >::iterator iter;
+  for (iter = m_inputitems.begin(); iter != m_inputitems.end(); ++iter) {
+    map<string, CheckMenuItem*>::iterator iter2 = iter->second.find(name);
+    if (iter2 != iter->second.end()) {
+      iter->first->get_submenu()->remove(*iter2->second);
+      iter->second.erase(iter2);
+    }
+  }
+  std::set<string>::iterator iter3 = m_inputs.find(name);
+  if (iter3 != m_inputs.end())
+    m_inputs.erase(iter3);
+}
+
+
+void TrayIcon::remove_output(const std::string& name) {
+  map<string, string>::iterator titer = m_porttype.find(name);
+  m_porttype.erase(titer);
+
+  map<string, MenuItem*>::iterator iter = m_outputs.find(name);
+  if (iter != m_outputs.end()) {
+    map<MenuItem*, map<string, CheckMenuItem*> >::iterator iter2;
+    iter2 = m_inputitems.find(m_outputs[name]);
+    if (iter2 != m_inputitems.end())
+      m_inputitems.erase(iter2);
+    m_connect_menu.items().remove(*m_outputs[name]);
+    m_outputs.erase(iter);
+  }
+}
+
+
+void TrayIcon::toggle_connection(const std::string& output, 
+                                 const std::string& input) {
+  map<string, MenuItem*>::const_iterator iter = m_outputs.find(output);
+  if (iter != m_outputs.end()) {
+    map<string, CheckMenuItem*>::const_iterator iter2;
+    iter2 = m_inputitems[iter->second].find(input);
+    if (iter2 != m_inputitems[iter->second].end()) {
+      CheckMenuItem* cmi = iter2->second;
+      if (!cmi->get_active())
+        signal_disconnect(output, input);
+      else
+        signal_connect(output, input);
+    }
+  }
+}
+
+
+void TrayIcon::connect(const std::string& output, const std::string& input) {
+  map<string, MenuItem*>::iterator oiter = m_outputs.find(output);
+  if (oiter != m_outputs.end()) {
+    map<MenuItem*, map<string, CheckMenuItem*> >::iterator iter;
+    if ((iter = m_inputitems.find(oiter->second)) != m_inputitems.end()) {
+      map<string, CheckMenuItem*>::iterator iter2;
+      if ((iter2 = iter->second.find(input)) != iter->second.end())
+        iter2->second->set_active(true);
+    }
+  }
+}
+
+
+void TrayIcon::disconnect(const std::string& output, const std::string& input) {
+  map<string, MenuItem*>::iterator oiter = m_outputs.find(output);
+  if (oiter != m_outputs.end()) {
+    map<MenuItem*, map<string, CheckMenuItem*> >::iterator iter;
+    if ((iter = m_inputitems.find(oiter->second)) != m_inputitems.end()) {
+      map<string, CheckMenuItem*>::iterator iter2;
+      if ((iter2 = iter->second.find(input)) != iter->second.end())
+        iter2->second->set_active(false);
+    }
+  }
+}
