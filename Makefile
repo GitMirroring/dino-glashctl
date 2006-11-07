@@ -1,8 +1,8 @@
 PACKAGE_NAME = glashctl
-PACKAGE_VERSION = 0.3.5
+PACKAGE_VERSION = 0.3.6
 PKG_DEPS = gtkmm-2.4>=2.10.1 lash-1.0>=0.5.1 jack>=0.100.0
 
-DATA = lash_96px.png
+DATA = lash_96px.png tinykeyboard.png
 DOCS = AUTHORS COPYING README
 
 PROGRAMS = glashctl

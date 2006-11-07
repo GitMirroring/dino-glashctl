@@ -50,6 +50,7 @@ using namespace std;
 
 TrayIcon::TrayIcon() 
   : m_active_pixbuf(Pixbuf::create_from_file(DATA_DIR "/lash_96px.png")),
+    m_midi_pixbuf(Pixbuf::create_from_file(DATA_DIR "/tinykeyboard.png")),
     m_connectitem("Connect"),
     m_startitem("Start session handler"),
     m_stopitem("Stop session handler"),
@@ -63,7 +64,6 @@ TrayIcon::TrayIcon()
     m_session_save_dialog("Enter directory name", FILE_CHOOSER_ACTION_SAVE),
     m_lashd_running(false) {
   
-  //m_active_pixbuf = get_pixbuf();
   m_inactive_pixbuf = m_active_pixbuf->copy();
   
   // create an "insensitive" version of the icon
@@ -313,7 +313,8 @@ void TrayIcon::add_input(const std::string& name, const std::string& type) {
 
 void TrayIcon::add_output(const std::string& name, const std::string& type) {
   m_porttype[name] = type;
-  MenuItem* mi = manage(new MenuItem(name));
+  ImageMenuItem* mi = manage(new ImageMenuItem(name));
+  mi->set_image(*manage(new Gtk::Image(m_midi_pixbuf)));
   Menu* m = manage(new Menu);
   std::set<string>::const_iterator siter;
   for (siter = m_inputs.begin(); siter != m_inputs.end(); ++siter) {
