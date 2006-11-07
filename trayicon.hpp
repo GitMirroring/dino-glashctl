@@ -43,6 +43,7 @@ public:
   void lashd_started();
   void lashd_stopped();
   void session_changed(const std::string& name);
+  void session_saved(const std::string& name, const std::string& dir);
   
   void add_input(const std::string& name, const std::string& type);
   void add_output(const std::string& name, const std::string& type);
@@ -74,6 +75,8 @@ private:
                          guint activate_time, gpointer data);
   
   void toggle_connection(const std::string& output, const std::string& input);
+  
+  void dump_recent();
   
   std::string m_session_name;
   
@@ -108,6 +111,7 @@ private:
   std::map<Gtk::MenuItem*, std::map<std::string, Gtk::CheckMenuItem*> > 
   m_inputitems;
   std::map<std::string, std::string> m_porttype;
+  std::vector<std::pair<std::string, std::string> > m_recent_sessions;
   
 };
 

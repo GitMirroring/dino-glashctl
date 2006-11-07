@@ -19,8 +19,9 @@
 ****************************************************************************/
 
 #include <algorithm>
-#include <iostream>
 #include <ctime>
+#include <fstream>
+#include <iostream>
 #include <map>
 #include <string>
 #include <unistd.h>
@@ -28,7 +29,6 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/errno.h>
-
 
 #include <gtkmm/stock.h>
 #include <gtkmm/main.h>
@@ -63,9 +63,24 @@ TrayIcon::TrayIcon()
     m_closeitem("Close session"),
     m_setsessiondiritem("Move session directory"),
     m_setsessionnameitem("Rename session"),
-    //m_session_dialog("Select session", FILE_CHOOSER_ACTION_SELECT_FOLDER),
     m_session_save_dialog("Enter directory name", FILE_CHOOSER_ACTION_SAVE),
     m_lashd_running(false) {
+  
+  // load the recent sessions
+  ifstream ifs((Glib::getenv("HOME") + "/.glashctl_recent").c_str());
+  while (ifs.good()) {
+    string name, dir;
+    getline(ifs, name);
+    getline(ifs, dir);
+    if (name != "") {
+      m_recent_sessions.push_back(make_pair(name, dir));
+      MenuItem* mi = manage(new MenuItem(name));
+      mi->signal_activate().connect(bind(signal_restore_session, dir));
+      m_restorerecentmenu.append(*mi);
+    }
+  }
+  ifs.close();
+  m_restorerecentmenu.show_all();
   
   m_inactive_pixbuf = m_active_pixbuf->copy();
   
@@ -152,10 +167,9 @@ TrayIcon::TrayIcon()
   
   m_menu.show_all();
   
-  // we need to use the C API here since the signal isn't wrapped yet (gtkmm 2.10.1)
+  // we need to use the C API here since the signal isn't wrapped (gtkmm 2.10.1)
   g_signal_connect(G_OBJECT(gobj()), "popup-menu",
                    GTK_SIGNAL_FUNC(&TrayIcon::popup_menu), (void*)this);
-  
 }
 
 
@@ -199,7 +213,7 @@ void TrayIcon::session_changed(const string& name) {
     m_closeitem.set_sensitive(false);
     m_stopitem.set_sensitive(true);
     m_restoreitem.set_sensitive(true);
-    m_restorerecentitem.set_sensitive(false);
+    m_restorerecentitem.set_sensitive(true);
     dynamic_cast<Label*>(m_saveitem.get_child())->set_text("Save session");
     dynamic_cast<Label*>(m_closeitem.get_child())->set_text("Close session");
     dynamic_cast<Label*>(m_setsessiondiritem.get_child())->
@@ -224,6 +238,31 @@ void TrayIcon::session_changed(const string& name) {
     m_restoreitem.set_sensitive(false);
     m_restorerecentitem.set_sensitive(false);
   }
+}
+
+
+void TrayIcon::session_saved(const std::string& name, const std::string& dir) {
+
+  vector<pair<string, string> >::iterator iter;
+  bool old = false;
+  for (iter = m_recent_sessions.begin(); 
+       iter != m_recent_sessions.end(); ++iter) {
+    if (iter->first == name && iter->second == dir) {
+      m_recent_sessions.erase(iter);
+      old = true;
+      break;
+    }
+  }
+  
+  if (!old) {
+    MenuItem* mi = manage(new MenuItem(name));
+    mi->signal_activate().connect(bind(signal_restore_session, dir));
+    m_restorerecentmenu.append(*mi);
+    m_restorerecentmenu.show_all();
+  }
+
+  m_recent_sessions.push_back(make_pair(name, dir));
+  dump_recent();
 }
 
 
@@ -415,3 +454,13 @@ void TrayIcon::disconnect(const std::string& output, const std::string& input) {
     }
   }
 }
+
+
+void TrayIcon::dump_recent() {
+  ofstream ofs((Glib::getenv("HOME") + "/.glashctl_recent").c_str());
+  int i = m_recent_sessions.size() - 10;
+  i = (i < 0 ? 0 : i);
+  for ( ; i < m_recent_sessions.size(); ++i)
+    ofs<<m_recent_sessions[i].first<<endl<<m_recent_sessions[i].second<<endl;
+}
+

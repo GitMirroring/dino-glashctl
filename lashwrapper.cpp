@@ -174,6 +174,7 @@ LASHServerInterface* LASHWrapper::create_server_interface(int timeout) {
   else {
     m_lsi->signal_session_changed.connect(signal_session_changed);
     m_lsi->signal_event_received.connect(signal_event_received);
+    m_lsi->signal_session_saved.connect(signal_session_saved);
   }
   return m_lsi;
 }

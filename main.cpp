@@ -82,6 +82,7 @@ int main(int argc, char** argv) {
   lashd.signal_lashd_stopped.connect(mem_fun(icon, &TrayIcon::lashd_stopped));
   lashd.signal_session_changed.
     connect(mem_fun(icon, &TrayIcon::session_changed));
+  lashd.signal_session_saved.connect(mem_fun(icon, &TrayIcon::session_saved));
 
   jackd.signal_input_added.connect(mem_fun(icon, &TrayIcon::add_input));
   jackd.signal_input_removed.connect(mem_fun(icon, &TrayIcon::remove_input));
