@@ -12,8 +12,7 @@ BUILDING IT
 ============================================================
 To build this program you will need the following libraries:
 
- * libgtkmm (2.6.4 or newer)
- * libvte (0.11.15 or newer)
+ * libgtkmm (2.10.1 or newer)
  * liblash (0.5.1 or newer)
 
 You will also need to have the LASH server, lashd, somewhere in your $PATH.

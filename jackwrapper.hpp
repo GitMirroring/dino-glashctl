@@ -42,12 +42,12 @@ public:
   
   void force_check();
   
-  sigc::signal<void, std::string, std::string> signal_input_added;
-  sigc::signal<void, std::string> signal_input_removed;
-  sigc::signal<void, std::string, std::string> signal_output_added;
-  sigc::signal<void, std::string> signal_output_removed;
-  sigc::signal<void, std::string, std::string> signal_connected;
-  sigc::signal<void, std::string, std::string> signal_disconnected;
+  sigc::signal<void, const std::string&, const std::string&> signal_input_added;
+  sigc::signal<void, const std::string&> signal_input_removed;
+  sigc::signal<void, const std::string&,const std::string&>signal_output_added;
+  sigc::signal<void, const std::string&> signal_output_removed;
+  sigc::signal<void, const std::string&, const std::string&> signal_connected;
+  sigc::signal<void, const std::string&,const std::string&> signal_disconnected;
   
 protected:
   

@@ -77,12 +77,12 @@ void LASHWrapper::start_lashd() {
       
     // this block only runs if the second fork() fails
     case -1:
-      _exit (-1);
+      _exit(-1);
       
     // exit the child process here to force the grandchild to become a child
     // of init
     default: 
-      _exit (0);
+      _exit(0);
     }
   }
   // if the fork succeeded, waitpid for the child

@@ -3,6 +3,7 @@ Current CVS:
 	* A "Connect" submenu for connecting and disconnecting JACK ports
 	* Doubleclicking session directories in the file selection dialog
 	  restores the session instead of going into the directory
-
+	* The message window is removed
+	
 Version 0.2.0 (2006-06-12):
 	* First release

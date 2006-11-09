@@ -61,8 +61,8 @@ public:
   sigc::signal<void, const std::string&> signal_restore_session;
   sigc::signal<void> signal_toggle_window;
   
-  sigc::signal<void, std::string, std::string> signal_connect;
-  sigc::signal<void, std::string, std::string> signal_disconnect;
+  sigc::signal<void, const std::string&, const std::string&> signal_connect;
+  sigc::signal<void, const std::string&, const std::string&> signal_disconnect;
   
 private:
   
