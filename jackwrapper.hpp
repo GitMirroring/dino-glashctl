@@ -31,22 +31,43 @@
 #include <jack/jack.h>
 
 
+/** A class that wraps the port handling functions in libjack. */
 class JACKWrapper : public sigc::trackable {
 public:
   
+  /** Create a JACKWrapper object with the JACK client name @c client_name. */
   JACKWrapper(const std::string& client_name);
+  
   ~JACKWrapper();
-
+  
+  
+  /** Connect two JACK ports. */
   void connect(const std::string& output, const std::string& input);
+
+  /** Disconnect two JACK ports. */
   void disconnect(const std::string& output, const std::string& input);
   
+  /** Check for new ports and connections. You should only need to call this
+      right after creating the JACKWrapper, after that the checks should be
+      automatic. */
   void force_check();
   
+  /** Emitted when an input port has been added. */
   sigc::signal<void, const std::string&, const std::string&> signal_input_added;
+
+  /** Emitted when an input port has been removed. */
   sigc::signal<void, const std::string&> signal_input_removed;
+
+  /** Emitted when an output port has been added. */
   sigc::signal<void, const std::string&,const std::string&>signal_output_added;
+
+  /** Emitted when an output port has been removed. */
   sigc::signal<void, const std::string&> signal_output_removed;
+
+  /** Emitted when two ports have been connected. */
   sigc::signal<void, const std::string&, const std::string&> signal_connected;
+
+  /** Emitted when two ports have been disconnected. */
   sigc::signal<void, const std::string&,const std::string&> signal_disconnected;
   
 protected:
