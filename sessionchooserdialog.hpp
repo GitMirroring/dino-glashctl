@@ -24,6 +24,7 @@
 #include <gtkmm/filechooserdialog.h>
 
 
+/** A file chooser dialog that sort of recognises LASH session directories. */
 class SessionChooserDialog : public Gtk::FileChooserDialog {
 public:
   
