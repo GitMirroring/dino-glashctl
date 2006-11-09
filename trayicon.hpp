@@ -35,33 +35,68 @@
 #include "sessionchooserdialog.hpp"
 
 
+/** The main tray icon for GLASHCtl. All operations are done from its popup
+    menu. */
 class TrayIcon : public Gtk::StatusIcon {
 public:
 
   TrayIcon();
   
+  /** Called when the LASH daemon has been started. */
   void lashd_started();
+  
+  /** Called when the LASH daemon has been stopped. */
   void lashd_stopped();
+  
+  /** Called when the active LASH session's name has changed. */
   void session_changed(const std::string& name);
+  
+  /** Called when the active LASH session has been saved. */
   void session_saved(const std::string& name, const std::string& dir);
   
+  /** Called when a new JACK input port has appeared. */
   void add_input(const std::string& name, const std::string& type);
+  
+  /** Called when a new JACK output port has appeared. */
   void add_output(const std::string& name, const std::string& type);
+  
+  /** Called when a JACK input port has disappeared. */
   void remove_input(const std::string& name);
+  
+  /** Called when a JACK output port has disappeared. */
   void remove_output(const std::string& name);
+  
+  /** Called when two JACK ports have been connected. */
   void connect(const std::string& output, const std::string& input);
+  
+  /** Called when two JACK ports have been disconnected. */
   void disconnect(const std::string& output, const std::string& input);
   
+  /** Emitted when the TrayIcon wants to start lashd. */
   sigc::signal<void> signal_start_lashd;
+
+  /** Emitted when the TrayIcon wants to stop lashd. */
   sigc::signal<void> signal_stop_lashd;
+
+  /** Emitted when the TrayIcon wants to save the active LASH session. */
   sigc::signal<void> signal_save_session;
+
+  /** Emitted when the TrayIcon wants to move the active LASH session. */
   sigc::signal<void, const std::string&> signal_set_session_dir;
+
+  /** Emitted when the TrayIcon wants to rename the active LASH session. */
   sigc::signal<void, const std::string&> signal_set_session_name;
+
+  /** Emitted when the TrayIcon wants to close the active LASH session. */
   sigc::signal<void> signal_close_session;
+
+  /** Emitted when the TrayIcon wants to restore a LASH session. */
   sigc::signal<void, const std::string&> signal_restore_session;
-  sigc::signal<void> signal_toggle_window;
   
+  /** Emitted when the TrayIcon wants to connect two JACK ports. */
   sigc::signal<void, const std::string&, const std::string&> signal_connect;
+
+  /** Emitted when the TrayIcon wants to disconnect two JACK ports. */
   sigc::signal<void, const std::string&, const std::string&> signal_disconnect;
   
 private:
