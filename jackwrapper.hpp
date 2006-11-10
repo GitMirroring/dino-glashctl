@@ -50,7 +50,7 @@ public:
   /** Check for new ports and connections. You should only need to call this
       right after creating the JACKWrapper, after that the checks should be
       automatic. */
-  void force_check();
+  bool force_check();
   
   /** Emitted when an input port has been added. */
   sigc::signal<void, const std::string&, const std::string&> signal_input_added;

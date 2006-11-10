@@ -1,5 +1,5 @@
 PACKAGE_NAME = glashctl
-PACKAGE_VERSION = 0.3.670
+PACKAGE_VERSION = 0.3.671
 PKG_DEPS = gtkmm-2.4>=2.10.1 lash-1.0>=0.5.1 jack>=0.100.0
 
 DATA = lash_96px.png tinykeyboard.png tinywave.png

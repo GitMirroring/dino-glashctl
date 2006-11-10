@@ -42,6 +42,8 @@ JACKWrapper::JACKWrapper(const std::string& client_name)
     jack_set_graph_order_callback(m_client, 
                                   &JACKWrapper::graph_order_callback, this);
     jack_activate(m_client);
+    
+    signal_timeout().connect(mem_fun(*this, &JACKWrapper::force_check), 4000); 
   }
   
 }
@@ -69,9 +71,10 @@ void JACKWrapper::disconnect(const std::string& output,
 }
 
 
-void JACKWrapper::force_check() {
+bool JACKWrapper::force_check() {
   if (m_client)
     sem_post(&m_portreg_sem);
+  return true;
 }
 
 
