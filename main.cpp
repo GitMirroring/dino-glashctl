@@ -26,7 +26,7 @@
 
 #include "jackwrapper.hpp"
 #include "lashwrapper.hpp"
-//#include "termwin.hpp"
+#include "popupmenu.hpp"
 #include "trayicon.hpp"
 
 
@@ -62,35 +62,41 @@ int main(int argc, char** argv) {
   Main kit(argc, argv);
   LASHWrapper lashd(&argc, &argv);
   JACKWrapper jackd("glashctl");
+  PopupMenu menu;
   TrayIcon icon;
   
   // connect the signals
-  icon.signal_start_lashd.connect(mem_fun(lashd, &LASHWrapper::start_lashd));
-  icon.signal_stop_lashd.connect(mem_fun(lashd, &LASHWrapper::stop_lashd));
-  icon.signal_close_session.connect(mem_fun(lashd,&LASHWrapper::close_session));
-  icon.signal_save_session.connect(mem_fun(lashd, &LASHWrapper::save_session));
-  icon.signal_restore_session.
+  menu.signal_start_lashd.connect(mem_fun(lashd, &LASHWrapper::start_lashd));
+  menu.signal_stop_lashd.connect(mem_fun(lashd, &LASHWrapper::stop_lashd));
+  menu.signal_close_session.connect(mem_fun(lashd,&LASHWrapper::close_session));
+  menu.signal_save_session.connect(mem_fun(lashd, &LASHWrapper::save_session));
+  menu.signal_restore_session.
     connect(mem_fun(lashd, &LASHWrapper::restore_session));
-  icon.signal_set_session_dir.
+  menu.signal_set_session_dir.
     connect(mem_fun(lashd, &LASHWrapper::set_session_dir));
-  icon.signal_set_session_name.
+  menu.signal_set_session_name.
     connect(mem_fun(lashd, &LASHWrapper::set_session_name));
-  icon.signal_connect.connect(mem_fun(jackd, &JACKWrapper::connect));
-  icon.signal_disconnect.connect(mem_fun(jackd, &JACKWrapper::disconnect));
+  menu.signal_connect.connect(mem_fun(jackd, &JACKWrapper::connect));
+  menu.signal_disconnect.connect(mem_fun(jackd, &JACKWrapper::disconnect));
 
   lashd.signal_lashd_started.connect(mem_fun(icon, &TrayIcon::lashd_started));
   lashd.signal_lashd_stopped.connect(mem_fun(icon, &TrayIcon::lashd_stopped));
+  lashd.signal_lashd_started.connect(mem_fun(menu, &PopupMenu::lashd_started));
+  lashd.signal_lashd_stopped.connect(mem_fun(menu, &PopupMenu::lashd_stopped));
   lashd.signal_session_changed.
-    connect(mem_fun(icon, &TrayIcon::session_changed));
-  lashd.signal_session_saved.connect(mem_fun(icon, &TrayIcon::session_saved));
+    connect(mem_fun(menu, &PopupMenu::session_changed));
+  lashd.signal_session_saved.connect(mem_fun(menu, &PopupMenu::session_saved));
 
-  jackd.signal_input_added.connect(mem_fun(icon, &TrayIcon::add_input));
-  jackd.signal_input_removed.connect(mem_fun(icon, &TrayIcon::remove_input));
-  jackd.signal_output_added.connect(mem_fun(icon, &TrayIcon::add_output));
-  jackd.signal_output_removed.connect(mem_fun(icon, &TrayIcon::remove_output));
-  jackd.signal_connected.connect(mem_fun(icon, &TrayIcon::connect));
-  jackd.signal_disconnected.connect(mem_fun(icon, &TrayIcon::disconnect));
+  jackd.signal_input_added.connect(mem_fun(menu, &PopupMenu::add_input));
+  jackd.signal_input_removed.connect(mem_fun(menu, &PopupMenu::remove_input));
+  jackd.signal_output_added.connect(mem_fun(menu, &PopupMenu::add_output));
+  jackd.signal_output_removed.connect(mem_fun(menu, &PopupMenu::remove_output));
+  jackd.signal_connected.connect(mem_fun(menu, &PopupMenu::connect));
+  jackd.signal_disconnected.connect(mem_fun(menu, &PopupMenu::disconnect));
   jackd.force_check();
+  
+  typedef void (Gtk::Menu::*popup_fun_t)(guint, guint);
+  icon.signal_popup.connect(mem_fun(menu, (popup_fun_t)&PopupMenu::popup));
   
   signal_timeout().connect(&check_death, 100);
   
