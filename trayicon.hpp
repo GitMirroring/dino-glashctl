@@ -48,6 +48,7 @@ public:
   /** Called when the LASH daemon has been stopped. */
   void lashd_stopped();
   
+  /** Emitted when the user right-clicks the icon. */
   sigc::signal<void, guint, guint> signal_popup;
   
 private:

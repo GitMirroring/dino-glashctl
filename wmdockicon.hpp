@@ -22,31 +22,36 @@
 #ifndef WMDOCKICON_HPP__BFA76043_95E1_4CDC_BFE6_7FF1A53BFB23__INCLUDED
 #define WMDOCKICON_HPP__BFA76043_95E1_4CDC_BFE6_7FF1A53BFB23__INCLUDED
 
-#include <gtkmm/window.h>
+#include <sigc++/signal.h>
+#include <glibmm/refptr.h>
+#include <gdkmm/window.h>
 
 
-class WMDockIcon : public Gtk::Window {
+/** A class that creates a WindowMaker compatible DockApp window
+    with a LASH icon. */
+class WMDockIcon : public sigc::trackable {
 public:
-
+  
   WMDockIcon();
   
+  /** Called when the LASH daemon has been started. */
   void lashd_started();
+  
+  /** Called when the LASH daemon has been stopped. */
   void lashd_stopped();
   
+  /** Emitted when the user right-clicks the icon. */
   sigc::signal<void, guint, guint> signal_popup;
   
 private:
   
-  void set_active_icon();
-  void set_inactive_icon();
-  
-  void set_icon(GdkPixmap * pixmap_ptr);
+  static void button_pressed(GdkEvent* event, gpointer data);
 
-  static void on_button_press(GtkWidget * widget_ptr, GdkEvent * event, WMDockIcon * this_ptr);
-  
-  GdkPixmap * m_active_pixmap_ptr;
-  GdkPixmap * m_inactive_pixmap_ptr;
-  GtkStyle  * m_style_ptr;
+  Glib::RefPtr<Gdk::Window> m_win;
+  Glib::RefPtr<Gdk::Window> m_iconwin;
+  Glib::RefPtr<Gdk::Pixmap> m_active_pixmap;
+  Glib::RefPtr<Gdk::Pixmap> m_inactive_pixmap;
 };
+
 
 #endif // #ifndef WMDOCKICON_HPP__BFA76043_95E1_4CDC_BFE6_7FF1A53BFB23__INCLUDED

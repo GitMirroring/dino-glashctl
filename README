@@ -8,6 +8,12 @@ http://www.freedesktop.org/Standards/systemtray-spec). This is typically
 somewhere in the panel in KDE or GNOME.
 
 
+WMGLASHCTL
+=======================================================================
+wmglashctl is a WindowMaker-compatible dockapp. It works exactly like 
+glashctl.
+
+
 BUILDING IT
 ============================================================
 To build this program you will need the following libraries:
@@ -28,16 +34,20 @@ icon file and will not start.
 
 USING IT
 ============================================================
-To use the applet, simply run the program. If you have a standards-compliant
-system tray on your desktop a small LASH icon (a cardboard box with a 
-soundwave on it) should appear there. It is probably insensitive (greyed
-out), unless you were already running lashd or have the LASH_START_SERVER
-environment variable set to 1. If you right-click the icon a menu will pop up
-where you can choose to start lashd. When lashd has started the icon should 
-become sensitive (show colours), and you will be able to restore audio sessions
-and make JACK connections, and when there is an active session, save it, close
-it, rename it or change its directory. You can also quit the applet from the 
-popup menu.
+To use the applet, simply run the program 'glashctl'. If you have a 
+standards-compliant system tray on your desktop a small LASH icon (a
+cardboard box with a soundwave on it) should appear there. It is probably 
+insensitive (greyed out), unless you were already running lashd or have the
+LASH_START_SERVER environment variable set to 1. If you right-click the icon 
+a menu will pop up where you can choose to start lashd. When lashd has 
+started the icon should become sensitive (show colours), and you will be 
+able to restore audio sessions and make JACK connections, and when there is 
+an active session, save it, close it, rename it or change its directory. You 
+can also quit the applet from the popup menu.
+
+The program 'wmglashctl' is exactly the same, except that its LASH icon will
+appear in a WindowMaker compatible dock or in a separate window instead of
+in the system tray.
 
 
 NOTES
