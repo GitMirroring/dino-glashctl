@@ -1,4 +1,4 @@
-Current CVS:
+Version 0.4.0 (2006-11-15):
 	* A "Recent" submenu for restoring recently saved sessions
 	* A "Connect" submenu for connecting and disconnecting JACK ports
 	* Doubleclicking session directories in the file selection dialog
