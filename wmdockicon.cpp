@@ -25,6 +25,8 @@
 
 #include "wmdockicon.hpp"
 
+#include <gdk/gdkx.h>
+
 #include "lash_active.xpm"
 #include "lash_inactive.xpm"
 
@@ -37,63 +39,82 @@ using namespace std;
 
 WMDockIcon::WMDockIcon() {
   
-  // set Gdk::Window attributes
-	GdkWindowAttr attr;
-	GdkWindowAttr attri;
-	memset(&attr, 0, sizeof(GdkWindowAttr));
-	attr.width = 64;
-	attr.height = 64;
-	attr.title = "wmglashctl";
-	attr.wmclass_name = "wmglashctl";
-	attr.wmclass_class = "wmglashctl";
-	attr.event_mask = GDK_BUTTON_PRESS_MASK;
-	attr.wclass = GDK_INPUT_OUTPUT;
-	attr.visual = gdk_visual_get_system();
-	attr.colormap = gdk_colormap_get_system();
-	attr.window_type = GDK_WINDOW_TOPLEVEL;
+  // Set initial Gdk::Window attributes
+  GdkWindowAttr attr;
+  GdkWindowAttr attri;
+  memset(&attr, 0, sizeof(GdkWindowAttr));
+  attr.width = 64;
+  attr.height = 64;
+  attr.title = "wmglashctl";
+  attr.event_mask = GDK_BUTTON_PRESS_MASK;
+  attr.wclass = GDK_INPUT_OUTPUT;
+  attr.visual = gdk_visual_get_system();
+  attr.colormap = gdk_colormap_get_system();
+  attr.wmclass_name = "wmglashctl";
+  attr.wmclass_class = "wmglashctl";
+  attr.window_type = GDK_WINDOW_TOPLEVEL;
 
-	// Make a copy for the iconwin - parameters are the same
-	memcpy(&attri, &attr, sizeof(GdkWindowAttr));
-	attri.window_type = GDK_WINDOW_CHILD;
+  // Make a copy for the iconwin - parameters are the same
+  memcpy(&attri, &attr, sizeof(GdkWindowAttr));
+  attri.window_type = GDK_WINDOW_CHILD;
   
   // Create dummy main window
   // XXX why can't I create a Gdk::Window without a parent window?
-	if (!(m_win = wrap((GdkWindowObject*)gdk_window_new(0, &attr, 
+  if (!(m_win = wrap((GdkWindowObject*)gdk_window_new(0, &attr, 
                                                       GDK_WA_TITLE | 
                                                       GDK_WA_VISUAL | 
                                                       GDK_WA_WMCLASS |
                                                       GDK_WA_COLORMAP)))) {
     cerr<<"FATAL: Cannot make toplevel window"<<endl;
-		exit(1);
-	}
+    exit(1);
+  }
   
   // Create icon window
-	if (!(m_iconwin = Window::create(m_win, &attri,GDK_WA_TITLE | 
-                                   GDK_WA_WMCLASS))) {
-		cerr<<"FATAL: Cannot make icon window"<<endl;
-		exit(1);
-	}  
+  if (!(m_iconwin = Gdk::Window::create(m_win, &attri,GDK_WA_TITLE | 
+                                        GDK_WA_WMCLASS))) {
+    cerr<<"FATAL: Cannot make icon window"<<endl;
+    exit(1);
+  }  
+  
+  // This X hackery is needed to make the dockapp work in Fluxbox
+  XSizeHints sizehints;
+  sizehints.flags = USSize;
+  sizehints.width = 64;
+  sizehints.height = 64;
+  ::Window win = GDK_WINDOW_XWINDOW(m_win->gobj());
+  XSetWMNormalHints(GDK_WINDOW_XDISPLAY(m_win->gobj()), win, &sizehints);
   
   // Create background pixmaps and set the window shape
   Glib::RefPtr<Gdk::Bitmap> mask;
-	m_active_pixmap = Pixmap::create_from_xpm(Colormap::get_system(), 
-                                            mask, Color(),
-                                            lash_active_xpm);
-	m_inactive_pixmap = Pixmap::create_from_xpm(Colormap::get_system(),
-                                              mask, Color(),
-                                              lash_inactive_xpm);
-	m_win->shape_combine_mask(mask, 0, 0);
-	m_iconwin->shape_combine_mask(mask, 0, 0);
-	m_win->set_back_pixmap(m_inactive_pixmap, false);
-	m_iconwin->set_back_pixmap(m_inactive_pixmap, false);
+  m_active_pixmap = Gdk::Pixmap::create_from_xpm(Gdk::Colormap::get_system(), 
+                                                 mask, Color(),
+                                                 lash_active_xpm);
+  m_inactive_pixmap = Gdk::Pixmap::create_from_xpm(Gdk::Colormap::get_system(),
+                                                   mask, Color(),
+                                                   lash_inactive_xpm);
+  m_win->shape_combine_mask(mask, 0, 0);
+  m_iconwin->shape_combine_mask(mask, 0, 0);
+  m_win->set_back_pixmap(m_inactive_pixmap, false);
+  m_iconwin->set_back_pixmap(m_inactive_pixmap, false);
   
   // Set some window hints
   m_win->set_decorations(WMDecoration(0));
   m_win->set_skip_taskbar_hint(true);
-	m_win->set_icon(m_iconwin, RefPtr<Pixmap>(0), RefPtr<Bitmap>(0));
+  m_win->set_icon(m_iconwin, RefPtr<Gdk::Pixmap>(0), RefPtr<Bitmap>(0));
   m_win->set_group(m_win);
-	m_win->show();
-  m_win->withdraw();
+  m_win->show();
+  
+  // This X hackery is also needed to make the dockapp work in Fluxbox
+  XWMHints wmhints;
+  ::Window iconwin = GDK_WINDOW_XWINDOW(m_iconwin->gobj());
+  wmhints.initial_state = WithdrawnState;
+  wmhints.icon_window = iconwin;
+  wmhints.icon_x = 0;
+  wmhints.icon_y = 0;
+  wmhints.window_group = win;
+  wmhints.flags = (StateHint | IconWindowHint | 
+                   IconPositionHint | WindowGroupHint);
+  XSetWMHints(GDK_WINDOW_XDISPLAY(m_win->gobj()), win, &wmhints);
   
   // We can't connect directly to a Gdk::Window, so we need to filter the
   // events before they reach GTK
