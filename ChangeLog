@@ -1,3 +1,6 @@
+Version 0.4.1 (2006-11-17):
+	* Fixed the DockApp front end to work with Fluxbox and Ion
+
 Version 0.4.0 (2006-11-15):
 	* A DockApp front end (thanks to Nedko Arnaudov)
 	* A "Recent" submenu for restoring recently saved sessions
