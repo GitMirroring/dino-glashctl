@@ -1,3 +1,9 @@
+Version 0.4.2 (2006-11-24):
+	* Fixed the configure script to accept parameter values containing 
+	  equality signs (reported by Jouni Rinne)
+	* Added a check for Bash >= 3.0 in the configure script (needed for
+	  the =~ operator)
+
 Version 0.4.1 (2006-11-17):
 	* Fixed the DockApp front end to work with Fluxbox and Ion
 
