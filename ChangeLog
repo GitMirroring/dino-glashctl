@@ -1,4 +1,5 @@
 Version 0.4.3 (2007-10-26):
+	* Changed licence to GPL version 3 or later
 	* Removed compilation warnings
 	* Fixed a bug in wmglashctl that prevented the menu from popping up
 	* Fixed a bug in the configure script
