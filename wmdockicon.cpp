@@ -7,7 +7,7 @@
    
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
-   the Free Software Foundation; version 2 of the License.
+   the Free Software Foundation; version 3 of the License.
    
    This program is distributed in the hope that it will be useful,
    but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -45,13 +45,13 @@ WMDockIcon::WMDockIcon() {
   memset(&attr, 0, sizeof(GdkWindowAttr));
   attr.width = 64;
   attr.height = 64;
-  attr.title = "wmglashctl";
+  attr.title = strdup("wmglashctl");
   attr.event_mask = GDK_BUTTON_PRESS_MASK;
   attr.wclass = GDK_INPUT_OUTPUT;
   attr.visual = gdk_visual_get_system();
   attr.colormap = gdk_colormap_get_system();
-  attr.wmclass_name = "wmglashctl";
-  attr.wmclass_class = "wmglashctl";
+  attr.wmclass_name = attr.title;
+  attr.wmclass_class = attr.title;
   attr.window_type = GDK_WINDOW_TOPLEVEL;
 
   // Make a copy for the iconwin - parameters are the same
@@ -136,9 +136,7 @@ void WMDockIcon::lashd_stopped() {
 
 void WMDockIcon::button_pressed(GdkEvent* event, gpointer data) {
   WMDockIcon* me = static_cast<WMDockIcon*>(data);
-  if (event->type == GDK_BUTTON_PRESS && 
-      event->button.button == 3 &&
-      event->button.window == me->m_iconwin->gobj()) {
+  if (event->type == GDK_BUTTON_PRESS && event->button.button == 3) {
     me->signal_popup(event->button.button, event->button.time);
     return;
   }
