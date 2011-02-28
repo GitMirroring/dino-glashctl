@@ -18,6 +18,7 @@
    Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 ****************************************************************************/
 
+#include <cstring>
 #include <iostream>
 #include <sstream>
 #include <unistd.h>

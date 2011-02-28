@@ -1,5 +1,5 @@
 /* XPM */
-static char * lash_active_xpm[] = {
+static char const * lash_active_xpm[] = {
 "64 64 786 2",
 "  	c None",
 ". 	c #000000",

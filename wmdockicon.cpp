@@ -19,6 +19,7 @@
    Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 ****************************************************************************/
 
+#include <cstring>
 #include <iostream>
 
 #include <gtk/gtkmain.h>
@@ -45,13 +46,13 @@ WMDockIcon::WMDockIcon() {
   memset(&attr, 0, sizeof(GdkWindowAttr));
   attr.width = 64;
   attr.height = 64;
-  attr.title = "wmglashctl";
+  attr.title = strdup("wmglashctl");
   attr.event_mask = GDK_BUTTON_PRESS_MASK;
   attr.wclass = GDK_INPUT_OUTPUT;
   attr.visual = gdk_visual_get_system();
   attr.colormap = gdk_colormap_get_system();
-  attr.wmclass_name = "wmglashctl";
-  attr.wmclass_class = "wmglashctl";
+  attr.wmclass_name = strdup("wmglashctl");
+  attr.wmclass_class = strdup("wmglashctl");
   attr.window_type = GDK_WINDOW_TOPLEVEL;
 
   // Make a copy for the iconwin - parameters are the same
@@ -119,6 +120,11 @@ WMDockIcon::WMDockIcon() {
   // We can't connect directly to a Gdk::Window, so we need to filter the
   // events before they reach GTK
   gdk_event_handler_set(&WMDockIcon::button_pressed, this, 0);
+  
+  // Free some memory. Dirty C!
+  free(attr.title);
+  free(attr.wmclass_name);
+  free(attr.wmclass_class);
 }
 
 
