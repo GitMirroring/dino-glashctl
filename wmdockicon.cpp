@@ -47,7 +47,10 @@ WMDockIcon::WMDockIcon() {
   attr.width = 64;
   attr.height = 64;
   attr.title = strdup("wmglashctl");
-  attr.event_mask = GDK_BUTTON_PRESS_MASK;
+  attr.event_mask =
+    GDK_BUTTON_PRESS_MASK |
+    GDK_EXPOSURE_MASK |
+    GDK_VISIBILITY_NOTIFY_MASK;
   attr.wclass = GDK_INPUT_OUTPUT;
   attr.visual = gdk_visual_get_system();
   attr.colormap = gdk_colormap_get_system();
@@ -71,7 +74,7 @@ WMDockIcon::WMDockIcon() {
   }
   
   // Create icon window
-  if (!(m_iconwin = Gdk::Window::create(m_win, &attri,GDK_WA_TITLE | 
+  if (!(m_iconwin = Gdk::Window::create(m_win, &attri, GDK_WA_TITLE | 
                                         GDK_WA_WMCLASS))) {
     cerr<<"FATAL: Cannot make icon window"<<endl;
     exit(1);
@@ -131,22 +134,30 @@ WMDockIcon::WMDockIcon() {
 void WMDockIcon::lashd_started() {
   m_iconwin->set_back_pixmap(m_active_pixmap, false);
   m_iconwin->clear();
+  m_win->set_back_pixmap(m_active_pixmap, false);
+  m_win->clear();
 }
 
 
 void WMDockIcon::lashd_stopped() {
   m_iconwin->set_back_pixmap(m_inactive_pixmap, false);
   m_iconwin->clear();
+  m_win->set_back_pixmap(m_inactive_pixmap, false);
+  m_win->clear();
 }
 
 
 void WMDockIcon::button_pressed(GdkEvent* event, gpointer data) {
   WMDockIcon* me = static_cast<WMDockIcon*>(data);
   if (event->type == GDK_BUTTON_PRESS && 
-      event->button.button == 3 &&
-      event->button.window == me->m_iconwin->gobj()) {
+      event->button.button == 3) {
     me->signal_popup(event->button.button, event->button.time);
     return;
   }
+
+  // This is needed for some obscure reason.
+  if (event->type == GDK_EXPOSE || event->type == GDK_VISIBILITY_NOTIFY)
+    me->m_win->clear();
+
   gtk_main_do_event(event);
 }
