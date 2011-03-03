@@ -1,3 +1,7 @@
+Version 0.4.4 (2011-03-03):
+	* Fixed some drawing bugs in wmglashctl
+	* Fixed some compilation warnings and randomly triggered bugs
+
 Version 0.4.3 (2007-10-26):
 	* Changed licence to GPL version 3 or later
 	* Removed compilation warnings
@@ -5,7 +9,7 @@ Version 0.4.3 (2007-10-26):
 	* Fixed a bug in the configure script
 
 Version 0.4.2 (2006-11-24):
-	* Fixed the configure script to accept parameter values containing 
+	* Fixed the configure script to accept parameter values containing
 	  equality signs (reported by Jouni Rinne)
 	* Added a check for Bash >= 3.0 in the configure script (needed for
 	  the =~ operator)
@@ -20,6 +24,6 @@ Version 0.4.0 (2006-11-15):
 	* Doubleclicking session directories in the file selection dialog
 	  restores the session instead of going into the directory
 	* The message window is removed
-	
+
 Version 0.2.0 (2006-06-12):
 	* First release
